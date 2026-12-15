@@ -1,4 +1,5 @@
-// Máy chủ xem thử: dựng lại khi content.mjs hoặc src/ thay đổi.
+// Máy chủ xem thử: dựng lại khi nội dung hoặc src/ thay đổi.
+// `node serve.mjs` xem bản gốc, `node serve.mjs voss 4174` xem bản trong voss/.
 import { createServer } from "node:http";
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
@@ -7,8 +8,9 @@ import { dirname, extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
-const dist = join(root, "dist");
-const port = Number(process.env.PORT) || 4173;
+const site = join(root, process.argv[2] ?? ".");
+const dist = join(site, "dist");
+const port = Number(process.argv[3] ?? process.env.PORT) || 4173;
 const types = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp",
@@ -16,13 +18,12 @@ const types = {
 };
 
 // Chạy ở tiến trình riêng để luôn nạp bản mới của các module đã sửa.
-const rebuild = () => spawnSync(process.execPath, [join(root, "build.mjs")], { stdio: "inherit" });
+const rebuild = () => spawnSync(process.execPath, [join(site, "build.mjs")], { stdio: "inherit" });
 rebuild();
 
 let timer;
 const onChange = () => { clearTimeout(timer); timer = setTimeout(rebuild, 120); };
-watch(join(root, "src"), onChange);
-watch(join(root, "content.mjs"), onChange);
+for (const path of new Set([join(site, "src"), join(site, "content.mjs"), join(root, "content.mjs")])) watch(path, onChange);
 
 createServer(async (req, res) => {
   const send = (status, file, body) => {

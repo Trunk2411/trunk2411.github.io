@@ -1,0 +1,218 @@
+import { about, site } from "../../content.mjs";
+import { background, contact, hero, portrait, projects, quotes, socials } from "../content.mjs";
+
+/* ---------- Tiện ích ---------- */
+
+const esc = (s) =>
+  String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+
+/** Host Grotesk thiếu dấu tiếng Việt: chuỗi có dấu đổi cả cụm sang Hanken Grotesk. */
+const t = (s) => (/[Ạ-ỹĂăĐđĨĩŨũƠơƯư]/.test(s) ? `<span class="vi" lang="vi">${esc(s)}</span>` : esc(s));
+/** Từ dài hơn 12 ký tự: báo cho CSS thu nhỏ cỡ chữ để không tràn khung. */
+const fit = (s) => {
+  const len = Math.max(...s.split(/\s+/).map((w) => w.length));
+  return len > 12 ? ` class="fit" style="--len:${len}"` : "";
+};
+const pad = (n) => String(n).padStart(2, "0");
+
+const url = (m, base) => esc(m.file.startsWith("/") ? base + m.file.slice(1) : m.file);
+const img = (m, base, { alt = "", eager = false } = {}) =>
+  `<img src="${url(m, base)}" width="${m.w}" height="${m.h}" alt="${esc(alt)}"${eager ? "" : ' loading="lazy"'} decoding="async">`;
+
+const arrow = `<svg class="arrow" viewBox="0 0 120 104" aria-hidden="true"><path d="M0 52H108M66 6l46 46-46 46"/></svg>`;
+const backArrow = (href, label) =>
+  `<a class="back" href="${href}" aria-label="${label}" data-in="x"><svg viewBox="0 0 120 144" aria-hidden="true"><path d="M8 52H114.5V144M56 4L8 52l48 48"/></svg></a>`;
+
+/** Liên kết có mũi tên trượt ra khi hover. */
+const roll = (label, href, attrs = "") =>
+  `<a class="roll" href="${esc(href)}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ""}${attrs}>${esc(label)}<span class="roll-box">${arrow}</span></a>`;
+
+/** Hiệu ứng vào khi tải trang: hướng + độ trễ (giây). */
+const enter = (dir, delay) => ` data-in="${dir}" style="--d:${delay}s"`;
+
+/** Vạch đen dày dần từ trên xuống, chuyển nền cam sang đen ("flip": từ đen về cam). main.js làm vạch lớn dần theo cuộn trang. */
+const stripes = (cls = "", bars = 9) =>
+  `<div class="stripes ${cls}" aria-hidden="true">${Array.from({ length: bars }, (_, k) => `<i style="--s:${((k + 1) / (bars + 1)).toFixed(2)}"></i>`).join("")}</div>`;
+
+/* ---------- Khung trang ---------- */
+
+const flow = background === "flow";
+
+function layout({ base, title, page, body, foot = true, scripts = "" }) {
+  const links = [["About", "about"], ["Work", "work"], ["Contact", "contact"]];
+  return `<!doctype html>
+<html lang="en"${flow ? ' class="flow"' : ""}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>${esc(title ? `${title} — ${site.name}` : site.title)}</title>
+<meta name="description" content="${esc(site.description)}">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..800&family=Host+Grotesk:wght@300..800&display=swap">
+<link rel="stylesheet" href="${base}styles.css">
+<script src="${base}main.js" defer onerror="document.documentElement.classList.remove('js')"></script>${flow ? `<script src="${base}flow.js" defer></script>` : ""}${scripts}
+</head>
+<body class="page-${page}">
+${flow ? `<canvas class="flow-bg" aria-hidden="true"></canvas>` : ""}
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="nav-bar">
+    <a class="nav-name" href="${base}index.html">${esc(site.name)}</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>
+  </div>
+  <nav class="menu" id="menu" aria-label="Main">
+    ${links.map(([label, id]) => roll(label, `${base}${id}.html`, page === id ? ' aria-current="page"' : "")).join("\n    ")}
+    <div class="menu-social">${socials.map((s) => `<a href="${esc(s.href)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join("")}</div>
+  </nav>
+</header>
+<main id="main">${body}</main>${foot ? footer() : ""}
+</body>
+</html>
+`;
+}
+
+const footer = () => `
+${stripes()}
+<footer class="footer">
+  <nav aria-label="Social">${[...socials.map((s) => [s.label, s.href]), ["Email", `mailto:${site.email}`]].map(([l, h]) => roll(l, h)).join("")}</nav>
+  <svg class="copyright" viewBox="0 0 826 207" role="img" aria-label="© ${esc(site.year)}"><text x="-12" y="203" textLength="828" lengthAdjust="spacing">©${esc(site.year)}</text></svg>
+</footer>`;
+
+/* ---------- Các trang ---------- */
+
+const homePage = () => `
+<section class="hero">
+  <h1 class="sr">${esc(site.name)}</h1>
+  <div class="hero-name" aria-hidden="true">${hero.name.map((w, n) => `<span${enter(n ? "x" : "y", 0.5 + n * 0.2)}>${t(w)}</span>`).join("")}</div>
+  <div class="gap">${stripes("still", 7)}</div>
+  <ul class="hero-roles">${hero.roles.map((r, n) => `<li${enter("y", (0.9 + n * 0.2).toFixed(1))}>${t(r)}</li>`).join("")}</ul>
+  <div class="trail" aria-hidden="true"></div>
+  <div class="fox"${enter("y", 1.5)} aria-hidden="true"><canvas></canvas></div>
+  <div class="fox-hit" aria-hidden="true"></div>
+</section>`;
+
+const aboutPage = (base) => `
+<section class="lead"><p${enter("y", 0.4)}>${esc(about.hero.join(" "))}. ${esc(about.blocks[0].text)}</p></section>
+<section class="profile">
+  <p class="body" data-in="y">${esc(about.blocks[1].text)}</p>
+  <div class="profile-image" data-in="x">${img(portrait, base, { alt: "Portrait of TrunK Nguyen" })}</div>
+</section>
+<section class="jobs">${about.experience
+  .filter((e) => e.type !== "Education") // chỉ hiện nơi làm việc
+  .map((e, n) => {
+    // "08/2025–04/2026" → "(25/26)", "2023" → "(23)"
+    const years = [...new Set(e.years.match(/\d{4}/g)?.map((y) => y.slice(2)) ?? [e.years])].join("/");
+    return `
+  <div class="job">
+    <h2><button type="button" aria-expanded="false" aria-controls="job-${n}"><span>${t(e.role)}</span><span>(${years})</span></button></h2>
+    <div class="job-text" id="job-${n}"><div><p class="body">${esc([e.type, e.company].filter(Boolean).join(" / "))}, ${esc(e.years)}</p></div></div>
+  </div>`;
+  })
+  .join("")}
+</section>
+<div class="cursor-arrow" aria-hidden="true"><svg viewBox="0 0 130 151"><path d="M65 0V140M5 80.5l60 60 60-60"/></svg></div>`;
+
+const workPage = (base) => `
+<h1 class="sr">Work</h1>
+<ul class="works">${projects
+  .map((p, n) => `
+  <li${n < 6 ? enter("-x", (0.6 + n * 0.1).toFixed(1)) : ' data-in="-x"'}><a href="${base}work/${p.slug}.html" data-image="${url(p.cover, base)}"><span class="works-name"><span${fit(p.name)}>${t(p.name)}</span></span><span class="works-arrow">${arrow}</span></a></li>`)
+  .join("")}
+</ul>
+<div class="cursor-image" aria-hidden="true"><div></div></div>`;
+
+const contactPage = () => `
+<section class="address">
+  <h1>${contact.lines.map((l, n) => `<span${enter("-x", (0.4 + n * 0.1).toFixed(1))}>${t(l)}</span>`).join(" ")}</h1>
+  <ul>${contact.links.map(([l, h]) => `<li>${roll(l, h)}</li>`).join("")}</ul>
+</section>
+<section class="form-wrap" id="form">
+  <form action="mailto:${esc(site.email)}" method="post" enctype="text/plain" data-email="${esc(site.email)}" data-endpoint="${esc(site.formEndpoint)}">
+    <label data-in="y"><span>Name</span><input name="name" autocomplete="name" placeholder="[YOUR NAME]" required></label>
+    <label data-in="y"><span>Email</span><input name="email" type="email" autocomplete="email" placeholder="[EMAIL ADDRESS]" required></label>
+    <label data-in="y"><span>Message</span><textarea name="message" placeholder="[YOUR MESSAGE]" required></textarea></label>
+    <div class="send">
+      <label class="check"><input name="commission" type="checkbox" value="yes"><span>${esc(contact.checkbox)}</span></label>
+      <button type="submit" aria-label="Send message">${arrow}${arrow}</button>
+    </div>
+    <p class="status" role="status"></p>
+  </form>
+</section>`;
+
+function projectPage(p, n, base) {
+  const ratio = (m) => m.w / m.h;
+  const all = [p.cover, ...p.left, ...p.right].filter((m, k, list) => list.findIndex((o) => o.file === m.file) === k);
+  // Ba vị trí ảnh của mẫu chỉ nhận ảnh có tỉ lệ vừa phải; ảnh quá dài/dẹt xuống phần cuối, không cắt xén.
+  const fits = all.slice(1).filter((m) => ratio(m) > 0.66 && ratio(m) < 2.4);
+  const half = [...fits].sort((a, b) => ratio(a) - ratio(b))[0];
+  const wide = fits.find((m) => m !== half);
+  const rest = all.filter((m) => ![p.cover, half, wide].includes(m));
+
+  // Câu đầu mở bài, phần còn lại nằm sau trích dẫn.
+  const [, first, more] = p.about.match(/^(.+?[.!?])(?:\s+(?=[A-Z])(.+))?$/s) ?? [null, p.about];
+  const facts = [["Sector", p.service], ["Year", p.year], ["Location", p.location]];
+  const credits = (p.credits ?? site.name).split(/,\s*/);
+  const roles = [...credits.map((name) => t(name)), p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">See the full project on Behance</a>` : ""].filter(Boolean);
+  const quote = quotes[p.slug];
+  const prev = projects[n - 1];
+  const next = projects[n + 1];
+  const pager = (q, cls) =>
+    q ? `<a class="${cls}" href="${base}work/${q.slug}.html" aria-label="${cls === "prev" ? "Previous" : "Next"}: ${esc(q.name)}">${arrow}<span>${t(q.name)}</span></a>` : "<span></span>";
+
+  return `
+<section class="case-title">
+  ${backArrow(`${base}work.html`, "Back to work")}
+  <h1${enter("y", 0.6)}><span${fit(p.name)}>${t(p.name)}</span> <span${fit(p.service)}>${t(p.service)}</span></h1>
+</section>
+<section class="case-intro inset">
+  <dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd class="body">${t(v)}</dd></div>`).join("")}</dl>
+  <div data-in="y">${img(p.cover, base, { alt: p.name, eager: true })}</div>
+</section>
+<section class="case-text inset"><p class="big" data-in="y">${t(first)}</p></section>
+${half ? `<section class="case-half"><div data-in="-x">${img(half, base, { alt: `${p.name}, detail` })}</div><p class="body" data-in="x">${t(p.name)}. ${esc(p.service)}, ${esc(p.year)}.</p></section>` : ""}
+${quote ? `${stripes()}<section class="case-quote"><blockquote>
+  <svg viewBox="0 0 84 60" aria-hidden="true"><path d="M0 60V22L13 0H31L18 22H38V60ZM46 60V22L59 0H77L64 22H84V60Z"/></svg>
+  <p data-in="y">${quote.map((l) => `<span>${t(l)}</span>`).join(" ")}</p>
+  <svg class="end" viewBox="0 0 84 60" aria-hidden="true"><path d="M84 0V38L71 60H53L66 38H46V0ZM38 0V38L25 60H7L20 38H0V0Z"/></svg>
+  <footer>${t(p.name)}</footer>
+</blockquote></section>${stripes("flip")}` : ""}
+${more || wide || rest.length || p.youtube ? `<section class="case-more inset">
+  ${more ? `<p class="big" data-in="y">${t(more)}</p>` : ""}
+  <div class="case-images">${[wide, ...rest].filter(Boolean).map((m) => `<div data-in="y">${img(m, base, { alt: `${p.name}, artwork` })}</div>`).join("")}
+  ${p.youtube ? `<iframe src="https://www.youtube-nocookie.com/embed/${esc(p.youtube)}" title="${esc(p.name)}, video" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>` : ""}</div>
+</section>` : ""}
+<section class="case-roles inset"><ol>${roles.map((r, k) => `<li data-in="x"><b aria-hidden="true">${pad(k + 1)}</b><span class="body">${r}</span></li>`).join("")}</ol></section>
+<nav class="pager" aria-label="Projects">${pager(prev, "prev")}${pager(next, "next")}</nav>`;
+}
+
+const thanksPage = (base) => `
+<section class="case-title">
+  ${backArrow(`${base}index.html`, "Back home")}
+  <h1${enter("y", 0.4)}><span>Thanks</span> <span>for your</span> <span>message</span></h1>
+</section>`;
+
+const notFoundPage = (base) => `
+<section class="not-found">
+  <h1><span class="sr">404, page not found</span><svg viewBox="0 0 1300 530" aria-hidden="true"><text x="-20" y="520" textLength="1340" lengthAdjust="spacingAndGlyphs">404</text></svg></h1>
+  <a href="${base}index.html">${arrow}<span>Back home</span></a>
+</section>`;
+
+export function pages() {
+  const out = (path, opts, render) => {
+    // 404 được phục vụ ở mọi độ sâu nên dùng đường dẫn tuyệt đối.
+    const base = path === "404.html" ? `${process.env.BASE_PATH ?? ""}/` : path.includes("/") ? "../" : "";
+    return { path, html: layout({ ...opts, base, body: render(base) }) };
+  };
+  return [
+    out("index.html", { page: "home", foot: false, scripts: '\n<script src="fox.js" defer></script>' }, homePage),
+    out("about.html", { page: "about", title: "About" }, aboutPage),
+    out("work.html", { page: "work", title: "Work" }, workPage),
+    out("contact.html", { page: "contact", title: "Contact" }, contactPage),
+    out("thankyou.html", { page: "thanks", title: "Thank you", foot: false }, thanksPage),
+    out("404.html", { page: "404", title: "404", foot: false }, notFoundPage),
+    ...projects.map((p, n) => out(`work/${p.slug}.html`, { page: "case", title: p.name }, (b) => projectPage(p, n, b))),
+  ];
+}

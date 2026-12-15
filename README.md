@@ -18,3 +18,12 @@ Site tĩnh, không cần cài thư viện (chỉ cần Node.js 20 trở lên).
 - Điền `formEndpoint` nếu muốn form gửi thẳng; để trống thì form mở ứng dụng mail.
 - Ảnh đang tải từ Behance; gỡ dự án trên Behance thì ảnh trên trang cũng mất. Đặt ảnh của bạn vào `public/media/` rồi ghi `"/media/ten-anh.jpg"`.
 - Đẩy lên nhánh `main` trên GitHub là trang tự đăng (`.github/workflows/pages.yml`). Đặt ở nơi khác trong thư mục con thì dựng với biến môi trường `BASE_PATH=/ten-thu-muc` để trang 404 đúng đường dẫn.
+
+## Giao diện thứ hai: `voss/`
+
+Đây là bản đang đăng trên GitHub Pages (giao diện gốc vẫn giữ trong `src/`). Nền ánh sáng chuyển động, chữ lớn, logo cáo pixel 3D. Dùng chung dự án, kinh nghiệm, email với `content.mjs`.
+
+    npm run dev:voss     # http://localhost:4174
+    npm run build:voss   # tạo voss/dist/
+
+Chữ riêng của giao diện này (trang chủ, trích dẫn, ảnh trang About) nằm trong `voss/content.mjs`; logo cáo nằm trong `voss/src/fox.js`.

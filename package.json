@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "dev": "node serve.mjs"
+    "dev": "node serve.mjs",
+    "build:voss": "node voss/build.mjs",
+    "dev:voss": "node serve.mjs voss 4174"
   },
   "engines": { "node": ">=20" }
 }

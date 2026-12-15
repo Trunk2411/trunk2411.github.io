@@ -1,0 +1,315 @@
+(() => {
+  const $ = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Hiệu ứng vào khi cuộn tới ---------- */
+  // Phần tử chưa vào chỉ trong suốt, không bị dịch chuyển, nên vị trí đo luôn đúng.
+  const observer = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      target.classList.add("in");
+      observer.unobserve(target);
+    }
+  }); // không đặt lề dưới: phần tử sát đáy trang sẽ không bao giờ qua được lề và nằm ẩn mãi
+  for (const el of $$("[data-in]")) observer.observe(el);
+
+  /* ---------- Vạch chuyển cảnh: lần lượt hiện ra khi cuộn tới ---------- */
+  const bands = reduced ? [] : $$(".stripes:not(.still)").map((el) => ({ el, bars: $$("i", el), now: 0 }));
+  if (bands.length) {
+    let queued = 0;
+    const paint = () => {
+      queued = 0;
+      let moving = false;
+      for (const band of bands) {
+        const { bottom } = band.el.getBoundingClientRect();
+        // Bắt đầu khi cả dải đã lọt vào màn hình, xong sau nửa màn hình cuộn (hoặc khi chạm cuối trang).
+        const left = document.documentElement.scrollHeight - (bottom + scrollY);
+        const range = Math.max(1, Math.min(innerHeight * 0.5, left));
+        const goal = Math.max(0, Math.min(1, (innerHeight - bottom) / range));
+        // Đuổi theo vị trí cuộn cho mượt, không giật theo từng nấc chuột.
+        band.now += (goal - band.now) * 0.12;
+        if (Math.abs(goal - band.now) < 0.002) band.now = goal;
+        else moving = true;
+        band.el.style.setProperty("--on", band.now.toFixed(3));
+        const last = band.bars.length - 1;
+        band.bars.forEach((bar, k) => {
+          // Vạch sát mảng đen mọc trước, vạch xa nhất mọc sau cùng.
+          const t = Math.max(0, Math.min(1, band.now * 2.2 - 1.2 * (1 - k / last)));
+          bar.style.transform = `scaleY(calc(var(--s) * ${(1 - (1 - t) ** 3).toFixed(3)}))`;
+        });
+      }
+      if (moving) queue();
+    };
+    const queue = () => { queued ||= requestAnimationFrame(paint); };
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+    addEventListener("load", queue);
+    paint();
+  }
+
+  /* ---------- Menu di động ---------- */
+  const nav = $(".nav");
+  const burger = $(".burger");
+  const setMenu = (open) => {
+    nav.classList.toggle("open", open);
+    burger.setAttribute("aria-expanded", open);
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    for (const el of $$("main, .footer")) el.inert = open;
+  };
+  burger.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+  addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !nav.classList.contains("open")) return;
+    setMenu(false);
+    burger.focus();
+  });
+  matchMedia("(min-width: 810px)").addEventListener("change", () => setMenu(false));
+  // Quay lại bằng nút Back: trình duyệt có thể khôi phục trang đang mở menu.
+  addEventListener("pageshow", (e) => { if (e.persisted) setMenu(false); });
+
+  /* ---------- Vật thể bám con trỏ ---------- */
+  // Nằm bên phải con trỏ dx, canh giữa theo chiều dọc rồi lệch dy, đuổi theo bằng lò xo.
+  function follower(el, dy, dx = 100) {
+    const pos = { x: 0, y: 0, vx: 0, vy: 0 };
+    const goal = { x: 0, y: 0 };
+    let shown = false;
+    let last = 0;
+    let frame = 0;
+    const tick = (now) => {
+      const dt = Math.min(Math.max(now - last, 0) / 1000, 1 / 30);
+      last = now;
+      for (const k of ["x", "y"]) {
+        pos[`v${k}`] += ((goal[k] - pos[k]) * 500 - pos[`v${k}`] * 36) * dt;
+        pos[k] += pos[`v${k}`] * dt;
+      }
+      el.style.transform = `translate3d(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px, 0)`;
+      const still = Math.hypot(goal.x - pos.x, goal.y - pos.y) < 0.1 && Math.hypot(pos.vx, pos.vy) < 1;
+      frame = still ? 0 : requestAnimationFrame(tick);
+    };
+    return {
+      move(point) {
+        goal.x = point.x + dx;
+        goal.y = point.y - el.offsetHeight / 2 + dy;
+        if (!shown || reduced) Object.assign(pos, goal, { vx: 0, vy: 0 });
+        if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
+      },
+      show(on) { shown = on; el.classList.toggle("on", on); },
+    };
+  }
+
+  /** Hiện `el` khi chuột ở trên `selector`; xét lại cả khi trang cuộn dưới con trỏ. Trả về hàm lấy mục đang trỏ. */
+  // `place(mục, chuột)` trả về điểm đặt riêng; không có thì bám theo con trỏ.
+  function track(el, selector, dy, onTarget, place) {
+    const f = follower(el, dy, place ? 0 : 100);
+    let point = null;
+    let current = null;
+    const update = (target) => {
+      const hit = target?.closest?.(selector) ?? null;
+      if (hit) f.move(place ? place(hit, point) : point);
+      if (hit === current) return;
+      current = hit;
+      if (hit) onTarget(hit);
+      f.show(Boolean(hit));
+    };
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      point = { x: e.clientX, y: e.clientY };
+      update(e.target);
+    }, { passive: true });
+    addEventListener("scroll", () => { if (point) update(document.elementFromPoint(point.x, point.y)); }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", () => { point = null; update(null); });
+    // refresh: tính lại chỗ đặt khi kích thước vật thể vừa đổi
+    return Object.assign(() => current, { refresh: () => { if (current && point) f.move(place ? place(current, point) : point); } });
+  }
+
+  /* ---------- Con trỏ riêng có nhãn tên ---------- */
+  // Dải hoàng hôn vàng, cam, đỏ, hồng, tím rồi quay ngược lại, không qua xanh: sắc độ chạy theo quãng đường chuột đi, dùng chung cho nhãn và ô bàn cờ.
+  let hue = 100;
+  const rainbow = (shift = 0, light = 0.8) => {
+    const span = 135; // từ tím (310°) tới vàng (85°)
+    const at = (((hue + shift) % (2 * span)) + 2 * span) % (2 * span);
+    return `oklch(${light} 0.17 ${(310 + (at < span ? at : 2 * span - at)) % 360})`;
+  };
+  {
+    let before = null;
+    const root = document.documentElement;
+    document.body.insertAdjacentHTML("beforeend", `<svg class="pointer" viewBox="0 0 22 22" aria-hidden="true"><path d="M1 1 20 9.5 11.5 12.5 7.5 20.5Z"/></svg><div class="pointer pointer-label" aria-hidden="true"></div>`);
+    const tip = $("svg.pointer");
+    const label = $(".pointer-label");
+    const f = follower(label, 30, 14);
+    const hide = () => { root.classList.remove("has-cursor"); f.show(false); };
+    const update = (e) => {
+      // Ô nhập chữ và video giữ con trỏ của trình duyệt.
+      if (e.pointerType !== "mouse" || e.target.closest?.("input:not([type=checkbox]), textarea, iframe")) return hide();
+      const text = e.target.closest?.(".fox-hit") ? "DRAG" : "TRUNK";
+      if (label.textContent !== text) label.textContent = text;
+      tip.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+      if (before) hue += Math.hypot(e.clientX - before.x, e.clientY - before.y) * 0.3;
+      before = { x: e.clientX, y: e.clientY };
+      tip.style.fill = label.style.background = rainbow();
+      f.move(before);
+      f.show(true);
+      root.classList.add("has-cursor");
+    };
+    addEventListener("pointermove", update, { passive: true });
+    addEventListener("pointerover", update, { passive: true });
+    root.addEventListener("pointerleave", hide);
+  }
+
+  /* ---------- Trang chủ: ô bàn cờ bật lên theo vệt chuột ---------- */
+  const trail = $(".trail");
+  if (trail && !reduced) {
+    const CELL = 60; // khớp .trail i trong styles.css
+    const GLYPHS = "TRUNK&$>/+";
+    const lit = new Map(); // "cột,hàng" → hẹn giờ tắt
+    let from = null;
+    const light = (col, row, life, shift) => {
+      const key = `${col},${row}`;
+      let cell = lit.get(key);
+      if (!cell) {
+        const el = document.createElement("i");
+        // Phần lớn là màu cầu vồng đậm nhạt xen kẽ, điểm vài ô đen và trắng.
+        const pick = Math.random();
+        if (pick < 0.12) el.className = "dark";
+        else if (pick > 0.12 + 0.1) el.style.background = rainbow(shift, (col + row) % 2 ? 0.7 : 0.84);
+        if (Math.random() < 0.35) el.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        el.style.left = `${col * CELL}px`;
+        el.style.top = `${row * CELL}px`;
+        trail.append(el);
+        lit.set(key, cell = { el });
+      }
+      clearTimeout(cell.timer);
+      cell.timer = setTimeout(() => { cell.el.remove(); lit.delete(key); }, life);
+    };
+    const hero = trail.parentElement;
+    hero.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      // Không bật ô trên dải chức danh, để không che chữ.
+      if (e.target.closest(".hero-roles")) { from = null; return; }
+      const box = trail.getBoundingClientRect();
+      const to = { x: e.clientX - box.left, y: e.clientY - box.top };
+      from ??= to;
+      // Đi từng nửa ô để chuột lướt nhanh không bị đứt vệt.
+      const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / (CELL / 2)));
+      for (let n = 1; n <= steps; n++) {
+        const col = Math.floor((from.x + ((to.x - from.x) * n) / steps) / CELL);
+        const row = Math.floor((from.y + ((to.y - from.y) * n) / steps) / CELL);
+        const fresh = !lit.has(`${col},${row}`);
+        const shift = (n / steps - 1) * 40; // lướt nhanh: rải dải màu dọc đường đi
+        light(col, row, 900, shift);
+        if (!fresh) continue;
+        for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          if (Math.random() < 0.4) light(col + dc, row + dr, 350 + Math.random() * 450, shift + 30);
+        }
+      }
+      from = to;
+    }, { passive: true });
+    hero.addEventListener("pointerleave", () => { from = null; });
+  }
+
+  /* ---------- Work: ảnh hiện ngay sau tên dự án ---------- */
+  const preview = $(".cursor-image");
+  if (preview) {
+    const links = $$(".works a");
+    const card = $("div", preview);
+    const ratios = new Map(); // ảnh đã tải → tỉ lệ ngang/dọc
+    let wanted = "";
+    // Đứng sau chữ cuối của tên để không che tên; nhích nhẹ theo chuột.
+    const place = (link, point) => {
+      const text = document.createRange();
+      text.selectNodeContents($(".works-name", link));
+      const row = link.getBoundingClientRect();
+      const name = $(".works-name", link).getBoundingClientRect();
+      // Trừ phần đang trượt của tên, cộng quãng trượt cuối cùng (42px trong styles.css).
+      const right = text.getBoundingClientRect().right - name.left + row.left + 42;
+      const width = preview.offsetHeight * (ratios.get(link.dataset.image) ?? 1.4);
+      const height = preview.offsetHeight;
+      const drift = (point.x / innerWidth - 0.5) * 28;
+      const limit = document.documentElement.clientWidth - width - 50;
+      let y = row.top + row.height / 2;
+      if (right + 36 > limit) {
+        // Tên quá dài, hết chỗ bên cạnh: đặt ngay dưới hàng (hoặc trên, nếu sát đáy màn hình).
+        const below = row.bottom + height / 2 - 4;
+        y = below + height / 2 < innerHeight ? below : row.top - height / 2 + 4;
+        return { x: limit + drift, y };
+      }
+      return { x: right + 36 + drift, y: y + (point.y - y) * 0.35 };
+    };
+    const swap = (link) => {
+      const src = link.dataset.image;
+      if (src === wanted) return;
+      wanted = src;
+      const image = new Image();
+      image.alt = "";
+      image.onload = () => {
+        if (src !== wanted) return; // đã rê sang dự án khác trong lúc tải
+        const ratio = Math.max(0.75, Math.min(1.7, image.naturalWidth / image.naturalHeight));
+        ratios.set(src, ratio);
+        card.style.setProperty("--ratio", ratio);
+        card.style.rotate = `${links.indexOf(link) % 2 ? 2 : -2}deg`;
+        const old = [...card.children];
+        card.append(image);
+        card.classList.add("ready");
+        hovered.refresh();
+        setTimeout(() => old.forEach((el) => el.remove()), 500);
+      };
+      // Mạng chậm: giấu ảnh cũ để không hiện nhầm dự án.
+      if (!ratios.has(src)) card.classList.remove("ready");
+      image.src = src;
+    };
+    const hovered = track(preview, ".works a", 0, swap, place);
+  }
+
+  /* ---------- About: danh sách mở/đóng ---------- */
+  const jobs = $$(".job");
+  if (jobs.length) {
+    const cursor = $(".cursor-arrow");
+    const aim = (job) => cursor.classList.toggle("up", job.classList.contains("open"));
+    const hovered = track(cursor, ".job", -120, aim);
+    for (const job of jobs) {
+      $("button", job).addEventListener("click", () => {
+        const open = !job.classList.contains("open");
+        for (const other of jobs) {
+          other.classList.toggle("open", other === job && open);
+          $("button", other).setAttribute("aria-expanded", other === job && open);
+        }
+        if (hovered()) aim(hovered());
+      });
+    }
+  }
+
+  /* ---------- Form ---------- */
+  const form = $("form");
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const { email, endpoint } = form.dataset;
+    const data = Object.fromEntries(new FormData(form));
+    const status = $(".status", form);
+    if (!endpoint) {
+      const subject = `${data.commission ? "Commission" : "Message"} from ${data.name}`;
+      const body = `${data.message}\n\n${data.name}\n${data.email}`;
+      location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      status.textContent = `Your email app should open with the message ready to send. If it does not, write to ${email}.`;
+      return;
+    }
+    const button = $("button", form);
+    button.disabled = true;
+    status.textContent = "Sending…";
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error(res.status);
+      // Trả form về ban đầu, phòng khi khách bấm Back từ trang cảm ơn.
+      form.reset();
+      button.disabled = false;
+      status.textContent = "";
+      location.href = "thankyou.html";
+    } catch {
+      status.textContent = `The message was not sent. Try again, or write to ${email}.`;
+      button.disabled = false;
+    }
+  });
+})();

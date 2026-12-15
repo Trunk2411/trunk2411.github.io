@@ -24,11 +24,11 @@ jobs:
           node-version: 22
       - id: pages
         uses: actions/configure-pages@v5
-      - run: npm run build
+      - run: npm run build:voss
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: voss/dist
       - id: deployment
         uses: actions/deploy-pages@v4
