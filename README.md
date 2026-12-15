@@ -1,0 +1,20 @@
+# Portfolio
+
+Site tĩnh, không cần cài thư viện (chỉ cần Node.js 20 trở lên).
+
+    npm run dev     # xem thử tại http://localhost:4173, tự dựng lại khi sửa file
+    npm run build   # tạo thư mục dist/ để đưa lên hosting
+
+| File | Nội dung |
+| --- | --- |
+| `content.mjs` | Toàn bộ chữ, ảnh, dự án, email, mạng xã hội |
+| `src/pages.mjs` | Bố cục HTML của từng trang |
+| `src/styles.css` | Giao diện, tablet (dưới 1200px), di động (dưới 810px) |
+| `src/main.js` | Hiệu ứng và tương tác |
+
+## Trước khi đăng
+
+- Xem lại chữ, dự án và số liệu Behance trong `content.mjs`. Muốn hiện lời nhận xét của khách thì điền `testimonials`.
+- Điền `formEndpoint` nếu muốn form gửi thẳng; để trống thì form mở ứng dụng mail.
+- Ảnh đang tải từ Behance; gỡ dự án trên Behance thì ảnh trên trang cũng mất. Đặt ảnh của bạn vào `public/media/` rồi ghi `"/media/ten-anh.jpg"`.
+- Đẩy lên nhánh `main` trên GitHub là trang tự đăng (`.github/workflows/pages.yml`). Đặt ở nơi khác trong thư mục con thì dựng với biến môi trường `BASE_PATH=/ten-thu-muc` để trang 404 đúng đường dẫn.
