@@ -46,6 +46,9 @@ function layout({ base, title, page, body, foot = true, scripts = "" }) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#000000">
+<link rel="icon" href="${base}icon.png" sizes="32x32" type="image/png">
+<link rel="icon" href="${base}icon.svg" sizes="any" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${base}apple-touch-icon.png">
 <title>${esc(title ? `${title} — ${site.name}` : site.title)}</title>
 <meta name="description" content="${esc(site.description)}">
 <script>document.documentElement.classList.add("js")</script>

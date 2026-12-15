@@ -8,7 +8,7 @@ import { pages } from "./src/pages.mjs";
 const root = dirname(fileURLToPath(import.meta.url));
 const dist = join(root, "dist");
 const publicDir = join(root, "..", "public"); // ảnh dùng chung với bản gốc
-const assets = ["styles.css", "main.js", "fox.js", "flow.js"];
+const assets = ["styles.css", "main.js", "fox.js", "flow.js", "icon.svg", "icon.png", "apple-touch-icon.png"];
 const output = pages();
 const keep = new Set([...assets, ...output.map((p) => p.path)]);
 
