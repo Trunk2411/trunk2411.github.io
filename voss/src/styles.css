@@ -24,6 +24,7 @@
   --snug: -0.02em; /* chữ vừa */
   --text: -0.03em; /* đoạn văn */
   --space: clamp(120px, 12.5vw, 240px); /* giữa các khối lớn */
+  --near: clamp(80px, 8vw, 150px); /* giữa các phần ở trang chủ */
   --inset: calc(20% + var(--m));
   /* Lò xo: độ nảy 0.3 và 0.2 */
   --spring: linear(0, 0.069, 0.226, 0.413, 0.592, 0.744, 0.863, 0.946, 1, 1.031, 1.044, 1.046, 1.041, 1.033, 1.024, 1.016, 1.01, 1.005, 1.002, 0.999, 0.998, 0.998, 0.998, 0.998, 1);
@@ -117,10 +118,10 @@ html:not(.light) .moon, .light .sun { display: none; }
 
 /* Các phần dưới màn hình cáo */
 .home-title { font-size: var(--title); line-height: var(--title-lh); font-weight: 800; letter-spacing: var(--tight); text-transform: uppercase; }
-.lead.home-intro { position: relative; padding-block: var(--space); text-indent: 25%; }
+.lead.home-intro { position: relative; padding-block: max(var(--near), 112px) var(--near); text-indent: 0; }
 /* Nối liền với phần đen ở đáy màn hình cáo */
 .home-intro::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 60vh; background: linear-gradient(var(--hero-end, #000), transparent); }
-.featured { padding: 0 var(--m) var(--space); }
+.featured { padding: 0 var(--m); }
 .featured ul { display: grid; grid-template-columns: repeat(12, 1fr); gap: 64px var(--m); margin: 56px 0 72px; }
 /* Hàng ảnh so le: rộng, hẹp rồi hẹp, rộng. Hai tỉ lệ cho cùng chiều cao. */
 .featured li { grid-column: span 7; --shape: 17 / 12; }
@@ -134,7 +135,8 @@ html:not(.light) .moon, .light .sun { display: none; }
 /* Dàn dự án: main.js đặt vị trí từng thẻ theo cuộn (chồng, xoè ra, rồi lướt).
    Không có JS hoặc máy tắt hiệu ứng chuyển động thì hiện lưới ảnh thay thế. */
 .pile { display: none; }
-.js .pile { display: block; height: 460vh; margin-inline: calc(var(--m) * -1); }
+/* Lề trên âm: kéo chồng ảnh lên sát tiêu đề, bù khoảng trống phía trên trong khung ghim */
+.js .pile { display: block; height: 460vh; margin: -20vh calc(var(--m) * -1) 0; }
 .js .featured > ul { display: none; }
 .pile-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; gap: 28px; padding: 100px var(--m) max(48px, 9vh); --ratio: 4 / 3; --w: min(40vw, 60vh); --h: calc(var(--w) / (var(--ratio))); }
 /* Các thẻ lùi ra sau mặt khung, nên khung không được nhận chuột kẻo che mất chúng */
@@ -158,9 +160,9 @@ html:not(.light) .moon, .light .sun { display: none; }
 .pile-names p > :first-child { grid-area: 1 / 2; opacity: 0.6; font-variant-numeric: tabular-nums; }
 .pile-names p > :last-child { grid-area: 2 / 1 / 3 / 3; opacity: 0.6; }
 .pile-name { grid-area: 1 / 1; font-size: clamp(20px, 1.6vw, 28px); line-height: 1.2; letter-spacing: -0.03em; }
-.offer { padding: var(--space) var(--m); }
+.offer { padding: var(--near) var(--m); }
 /* Services: di chuột vào dòng nào thì dòng đó sáng, các dòng khác mờ đi */
-.offer ul { --ease: cubic-bezier(0.22, 1, 0.36, 1); margin-top: 64px; }
+.offer ul { --ease: cubic-bezier(0.22, 1, 0.36, 1); margin-top: 48px; }
 .offer li { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); align-items: baseline; gap: 12px var(--m); padding: 34px 0 38px; }
 .offer li::before, .offer li:last-child::after { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: currentColor; opacity: 0.2; }
 .offer li:last-child::after { inset: auto 0 0; }
@@ -172,18 +174,12 @@ html:not(.light) .moon, .light .sun { display: none; }
   .offer li:hover h3 { translate: 20px 0; }
   .offer li:hover .body { opacity: 1; }
 }
-/* Dải thumbnail trên một viền trắng nhạt liền mạch, --edge là bề dày viền */
-.reel { --edge: clamp(8px, 0.85vw, 16px); overflow: hidden; padding-block: var(--edge); background: rgb(255 255 255 / 0.2); }
-.reel div { display: flex; width: max-content; animation: reel 70s linear infinite; }
-.reel img { width: auto; height: clamp(150px, 19vw, 320px); margin-right: var(--edge); border-radius: 8px; }
 .light .works a { --line: rgb(31 11 6 / 0.2); background: rgb(255 255 255 / 0.55); }
 .light .works a:hover { --line: rgb(31 11 6 / 0.5); background: #fff; }
-.light .reel { background: rgb(255 255 255 / 0.75); }
-@keyframes reel { to { transform: translateX(-50%); } }
-.invite { padding: var(--space) var(--m); }
+.invite { padding: 0 var(--m) var(--near); }
 .invite h2 { font-size: min(11.4vw, 220px); line-height: 0.88; letter-spacing: var(--tight); text-transform: uppercase; }
 .invite h2 span { display: block; white-space: nowrap; }
-.invite ul { margin-top: 72px; }
+.invite ul { margin-top: 56px; }
 .invite li { display: flex; padding: 8px 0 11px; border-bottom: var(--rule); }
 @media (max-width: 809px) {
   .hero-scroll { bottom: 20px; }
@@ -192,12 +188,12 @@ html:not(.light) .moon, .light .sun { display: none; }
   .featured-name { margin-top: 14px; }
   .wide-link { padding: 20px 0; }
   .wide-link .arrow { width: 44px; height: 38px; }
-  .js .pile { height: 400vh; }
+  .js .pile { height: 400vh; margin-top: -22vh; }
   .pile-pin { --ratio: 1; --w: min(66vw, 44vh); }
-  .offer ul { margin-top: 36px; }
+  .offer ul { margin-top: 28px; }
   .offer li { grid-template-columns: 1fr; padding: 24px 0 26px; }
   .offer li :is(h3, .body) { grid-column: 1; }
-  .invite ul { margin-top: 48px; }
+  .invite ul { margin-top: 36px; }
 }
 
 /* ---------- About ---------- */
@@ -505,7 +501,6 @@ textarea { min-height: 220px; resize: vertical; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0s !important; }
   .js [data-in], .js [data-in].in { opacity: 1; animation: none; }
-  .reel div { animation: none; }
   .js .pile { display: none; }
   .offer li * { transition: none !important; }
   .js .featured > ul { display: grid; }

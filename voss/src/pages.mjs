@@ -103,9 +103,6 @@ const small = (m) => ({ ...m, file: m.file.replace(/project_modules\/[^/]+\//, "
 const toolList = () =>
   `<ul class="tools" aria-label="Tools">${about.lists.find((l) => l.title === "Tools").items.map((name) => `<li>${toolIcons[name] ?? ""}${esc(name)}</li>`).join("")}</ul>`;
 
-/** Dải ảnh chạy ngang: thumbnail từng dự án. */
-const reel = projects.map((p) => img(small(thumb(p)), "")).join("");
-
 /** Dàn dự án ở trang chủ: mỗi thẻ một dự án, main.js điều khiển theo cuộn. */
 const pileCard = (p) => `
     <div><a href="work/${p.slug}.html" aria-label="${esc(p.name)}"><img src="${url(small(thumb(p)), "")}" srcset="${url(small(thumb(p)), "")} 600w, ${url(thumb(p), "")} ${thumb(p).w}w" sizes="(max-width: 809px) 80vw, 700px" width="${thumb(p).w}" height="${thumb(p).h}" alt="" loading="lazy" decoding="async" draggable="false"></a></div>`;
@@ -141,7 +138,6 @@ const homePage = () => `
   <h2 class="home-title" id="offer-title" data-in="y">Services</h2>
   <ul>${services.map((s) => `<li data-in="y"><h3>${esc(s.name)}</h3><p class="body">${tail(s.text)}</p></li>`).join("")}</ul>
 </section>
-<div class="reel" aria-hidden="true"><div>${reel}${reel}</div></div>
 <section class="invite">
   <h2 data-in="y"><span>Have a project</span> <span>in mind?</span></h2>
   <ul>${contact.links.map(([l, h]) => `<li>${roll(l, h.startsWith("#") ? `contact.html${h}` : h)}</li>`).join("")}</ul>
