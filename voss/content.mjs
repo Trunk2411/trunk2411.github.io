@@ -4,7 +4,11 @@ import { projects as allProjects, site } from "../content.mjs";
 
 // Dự án không hiện ở giao diện này; xoá slug khỏi danh sách để hiện lại.
 const hidden = ["hoang-tu-ech", "mid-autumn", "thumsupcharged"];
-export const projects = allProjects.filter((p) => !hidden.includes(p.slug));
+// Dự án đứng đầu trang Work; các dự án còn lại theo thứ tự trong ../content.mjs.
+const first = "portfolio";
+export const projects = allProjects
+  .filter((p) => !hidden.includes(p.slug))
+  .sort((a, b) => (b.slug === first) - (a.slug === first));
 
 // Nền của web: "flow" = dải sáng cam trôi trên nền tối, "orange" = cam phẳng với lưới pixel.
 export const background = "flow";

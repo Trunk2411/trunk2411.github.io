@@ -35,7 +35,7 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--orange); }
 body { color: var(--ink); font: 400 var(--body)/var(--body-lh) var(--font); overflow-x: clip; -webkit-font-smoothing: antialiased; }
-/* Lưới pixel 60px trùng với ô theo chuột (.trail), vài ô đậm nhạt rải rác, nhạt dần ở giữa trang */
+/* Lưới pixel 60px, mỗi ô bằng 2×2 ô theo chuột (.trail), vài ô đậm nhạt rải rác, nhạt dần ở giữa trang */
 body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(rgb(0 0 0 / 0.09) 1px, transparent 1px) 0 0 / 60px 60px, linear-gradient(90deg, rgb(0 0 0 / 0.09) 1px, transparent 1px) 0 0 / 60px 60px, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 13' width='17' height='13' shape-rendering='crispEdges'%3E%3Cpath opacity='.05' d='M6 4h1v1h-1zM2 12h1v1h-1zM7 10h1v1h-1zM12 10h1v1h-1zM0 12h1v1h-1zM1 5h1v1h-1zM16 2h1v1h-1zM10 7h1v1h-1zM1 11h1v1h-1zM7 2h1v1h-1zM11 6h1v1h-1zM1 1h1v1h-1z'/%3E%3Cpath opacity='.1' d='M9 12h1v1h-1zM4 2h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM8 7h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM4 9h1v1h-1zM1 10h1v1h-1zM10 11h1v1h-1z'/%3E%3Cpath fill='%23fff' opacity='.07' d='M8 4h1v1h-1zM1 2h1v1h-1zM11 1h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM12 5h1v1h-1zM12 4h1v1h-1zM16 6h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 1020px 780px; -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, rgb(0 0 0 / 0.45) 30%, #000 100%); mask-image: radial-gradient(70% 70% at 50% 50%, rgb(0 0 0 / 0.45) 30%, #000 100%); }
 img, svg, canvas, iframe { display: block; }
 img { width: 100%; height: auto; border-radius: var(--radius); }
@@ -92,7 +92,7 @@ main { overflow-x: clip; }
 .hero-roles { display: flex; flex-wrap: wrap; gap: 10px clamp(24px, 2.6vw, 52px); padding: 24px var(--m); background: var(--ink); color: var(--orange); font-size: var(--body); line-height: 1; font-weight: 500; letter-spacing: var(--text); text-transform: uppercase; white-space: nowrap; }
 /* Ô bàn cờ bật lên theo vệt chuột: main.js */
 .trail { position: absolute; inset: 0; pointer-events: none; }
-.trail i { position: absolute; width: 60px; height: 60px; display: grid; place-items: center; background: #fff; color: var(--ink); font: 700 18px/1 var(--font); animation: rainbow 1s linear; }
+.trail i { position: absolute; width: 30px; height: 30px; display: grid; place-items: center; background: #fff; color: var(--ink); font: 700 11px/1 var(--font); animation: rainbow 1s linear; }
 @keyframes rainbow { to { filter: hue-rotate(-25deg); } } /* ô tiếp tục đổi màu khi đang sáng */
 .trail .dark { background: var(--ink); color: #fff; }
 .fox { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(-10px 80px 10px rgb(0 0 0 / 0.08)); }

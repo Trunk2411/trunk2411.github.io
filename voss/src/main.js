@@ -159,7 +159,7 @@
   /* ---------- Trang chủ: ô bàn cờ bật lên theo vệt chuột ---------- */
   const trail = $(".trail");
   if (trail && !reduced) {
-    const CELL = 60; // khớp .trail i trong styles.css
+    const CELL = 30; // khớp .trail i trong styles.css
     const GLYPHS = "TRUNK&$>/+";
     const lit = new Map(); // "cột,hàng" → hẹn giờ tắt
     let from = null;
