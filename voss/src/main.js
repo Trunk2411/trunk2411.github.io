@@ -181,15 +181,21 @@
     root.addEventListener("pointerleave", hide);
   }
 
-  /* ---------- Trang chủ: ô bàn cờ bật lên theo vệt chuột ---------- */
-  const trail = $(".trail");
-  if (trail && !reduced) {
+  /* ---------- Ô bàn cờ bật lên theo vệt chuột, trên mọi trang ---------- */
+  if (!reduced && matchMedia("(any-hover: hover)").matches) {
+    // Hai lớp: trong màn hình cáo (ô nằm sau cáo), và lớp phủ cho phần còn lại của trang.
+    const heroLayer = $(".trail");
+    const pageLayer = document.createElement("div");
+    pageLayer.className = "trail trail-page";
+    pageLayer.setAttribute("aria-hidden", "true");
+    document.body.append(pageLayer);
+    let trail = pageLayer;
     const CELL = 30; // khớp .trail i trong styles.css
     const GLYPHS = "TRUNK&$>/+";
-    const lit = new Map(); // "cột,hàng" → hẹn giờ tắt
+    const lit = new Map(); // "lớp,cột,hàng" → hẹn giờ tắt
     let from = null;
     const light = (col, row, life, shift) => {
-      const key = `${col},${row}`;
+      const key = `${trail === heroLayer},${col},${row}`;
       let cell = lit.get(key);
       if (!cell) {
         const el = document.createElement("i");
@@ -204,13 +210,18 @@
         lit.set(key, cell = { el });
       }
       clearTimeout(cell.timer);
-      cell.timer = setTimeout(() => { cell.el.remove(); lit.delete(key); }, life);
+      cell.timer = setTimeout(() => {
+        lit.delete(key);
+        cell.el.classList.add("off"); // mờ đi rồi mới gỡ
+        setTimeout(() => cell.el.remove(), 260);
+      }, life);
     };
-    const hero = trail.parentElement;
-    hero.addEventListener("pointermove", (e) => {
+    document.addEventListener("pointermove", (e) => {
       if (e.pointerType !== "mouse") return;
-      // Không bật ô trên dải chức danh, để không che chữ.
-      if (e.target.closest(".hero-roles")) { from = null; return; }
+      // Không bật ô trên dải chức danh và form (che chữ), cũng như trên dàn dự án (đã có hiệu ứng tờ giấy).
+      if (e.target.closest(".hero-roles, form, .pile-deck a, .nav.open")) { from = null; return; }
+      const layer = heroLayer && e.target.closest(".hero") ? heroLayer : pageLayer;
+      if (layer !== trail) { trail = layer; from = null; }
       const box = trail.getBoundingClientRect();
       const to = { x: e.clientX - box.left, y: e.clientY - box.top };
       from ??= to;
@@ -219,17 +230,18 @@
       for (let n = 1; n <= steps; n++) {
         const col = Math.floor((from.x + ((to.x - from.x) * n) / steps) / CELL);
         const row = Math.floor((from.y + ((to.y - from.y) * n) / steps) / CELL);
-        const fresh = !lit.has(`${col},${row}`);
+        const fresh = !lit.has(`${trail === heroLayer},${col},${row}`);
         const shift = (n / steps - 1) * 40; // lướt nhanh: rải dải màu dọc đường đi
-        light(col, row, 900, shift);
+        light(col, row, trail === heroLayer ? 900 : 520, shift);
         if (!fresh) continue;
         for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-          if (Math.random() < 0.4) light(col + dc, row + dr, 350 + Math.random() * 450, shift + 30);
+          if (Math.random() < 0.4) light(col + dc, row + dr, (350 + Math.random() * 450) * (trail === heroLayer ? 1 : 0.6), shift + 30);
         }
       }
       from = to;
     }, { passive: true });
-    hero.addEventListener("pointerleave", () => { from = null; });
+    document.documentElement.addEventListener("pointerleave", () => { from = null; });
+    addEventListener("scroll", () => { from = null; }, { passive: true });
   }
 
   /* ---------- Trang chủ: dàn dự án xoè ra rồi lướt theo cuộn ---------- */

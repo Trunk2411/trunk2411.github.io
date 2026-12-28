@@ -71,7 +71,7 @@ p { text-wrap: pretty; }
 .nav { position: fixed; z-index: 20; inset: 0 0 auto; height: 82px; padding: 0 var(--m); display: flex; justify-content: space-between; align-items: center; background: var(--ink); color: var(--orange); view-transition-name: nav; }
 .nav :focus-visible, .footer :focus-visible { outline-color: currentColor; }
 .nav-name, .roll, .menu-social a { font-size: var(--link); line-height: 1; font-weight: 800; letter-spacing: var(--snug); white-space: nowrap; }
-.nav-name, .nav .roll { font-weight: 300; letter-spacing: -0.01em; }
+.nav-name, .nav .roll { font-size: clamp(18px, 1.3vw, 25px); font-weight: 600; letter-spacing: -0.02em; }
 .burger { display: none; }
 .menu { display: flex; gap: 36px; margin-left: auto; }
 .theme { flex: none; width: 40px; height: 40px; margin: 0 -8px 0 12px; display: grid; place-items: center; }
@@ -102,6 +102,10 @@ html:not(.light) .moon, .light .sun { display: none; }
 .trail i { position: absolute; width: 30px; height: 30px; display: grid; place-items: center; background: #fff; color: var(--ink); font: 700 11px/1 var(--font); animation: rainbow 1s linear; }
 @keyframes rainbow { to { filter: hue-rotate(-25deg); } } /* ô tiếp tục đổi màu khi đang sáng */
 .trail .dark { background: var(--ink); color: #fff; }
+.trail i { transition: opacity 0.25s; }
+.trail .off { opacity: 0; }
+/* Lớp phủ cho mọi trang: trên nội dung, dưới thanh điều hướng */
+.trail-page { position: fixed; z-index: 10; overflow: hidden; }
 .fox { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(-10px 80px 10px rgb(0 0 0 / 0.08)); }
 .js .fox.in { animation-duration: 1.9s; }
 .fox canvas { width: 100%; height: 100%; }
@@ -335,7 +339,7 @@ textarea { min-height: 220px; resize: vertical; }
 /* ---------- Hover (chuột) và focus (bàn phím) ---------- */
 /* Menu ngang: mờ khi chưa rê chuột; trang đang xem và mục đang trỏ thì rõ */
 @media (hover: hover) and (min-width: 810px) {
-  .menu .roll { opacity: 0.6; transition: opacity 0.25s; }
+  .menu .roll { opacity: 0.72; transition: opacity 0.25s; }
   .menu .roll:hover, .menu .roll:focus-visible, .menu .roll[aria-current] { opacity: 1; }
 }
 @media (hover: hover) {
