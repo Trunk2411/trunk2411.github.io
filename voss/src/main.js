@@ -219,7 +219,7 @@
     document.addEventListener("pointermove", (e) => {
       if (e.pointerType !== "mouse") return;
       // Không bật ô trên dải chức danh và form (che chữ), cũng như trên dàn dự án (đã có hiệu ứng tờ giấy).
-      if (e.target.closest(".hero-roles, form, .pile-deck a, .nav.open")) { from = null; return; }
+      if (e.target.closest(".hero-roles, form, .pile-deck a, .dragging, .nav.open")) { from = null; return; }
       const layer = heroLayer && e.target.closest(".hero") ? heroLayer : pageLayer;
       if (layer !== trail) { trail = layer; from = null; }
       const box = trail.getBoundingClientRect();
@@ -402,6 +402,66 @@
         scrollTo({ top: pile.getBoundingClientRect().top + scrollY + s * (pile.offsetHeight - innerHeight), behavior: "instant" });
       });
     });
+
+    /* Lướt ngang: lăn ngang (touchpad, Shift + lăn chuột), kéo bằng chuột hoặc vuốt ngang trên điện thoại.
+       Tất cả chỉ đổi vị trí cuộn dọc của trang, nên cuộn dọc và lướt ngang luôn khớp nhau. */
+    const pin = deck.parentElement;
+    const spot = () => {
+      const { top, height } = pile.getBoundingClientRect();
+      return { s: -top / (height - innerHeight), start: top + scrollY, run: height - innerHeight };
+    };
+    const slide = (s, from, behavior = "instant") => {
+      const { start, run } = spot();
+      // Không trôi ra khỏi dàn dự án, cũng không gập lại khi đã xoè.
+      scrollTo({ top: start + clamp(s, Math.min(OPEN, from), Math.max(END, from)) * run, behavior });
+    };
+    pin.addEventListener("wheel", (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      const { s, run } = spot();
+      if (s < 0 || s > 1) return;
+      e.preventDefault(); // cũng chặn trình duyệt lùi trang khi vuốt ngang
+      slide(s + (e.deltaX * (e.deltaMode ? 33 : 1)) / run, s);
+    }, { passive: false });
+
+    const one = (END - OPEN) / last; // quãng cuộn của một dự án
+    let drag = null;
+    pin.addEventListener("dragstart", (e) => e.preventDefault());
+    pin.addEventListener("pointerdown", (e) => {
+      const { s } = spot();
+      drag = e.isPrimary && e.button === 0 && s >= 0 && s <= 1 ? { id: e.pointerId, x: e.clientX, s, on: false, last: e.clientX, time: e.timeStamp, speed: 0 } : null;
+    });
+    pin.addEventListener("pointermove", (e) => {
+      if (drag?.id !== e.pointerId) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.on) {
+        if (Math.abs(dx) < 6) return;
+        drag.on = true;
+        pin.setPointerCapture(e.pointerId);
+        pin.classList.add("dragging");
+      }
+      const dt = Math.max(1, e.timeStamp - drag.time);
+      drag.speed += ((e.clientX - drag.last) / dt - drag.speed) * Math.min(1, dt / 40);
+      drag.last = e.clientX;
+      drag.time = e.timeStamp;
+      slide(drag.s - (dx / (cards[0].offsetWidth * 0.7)) * one, drag.s); // 0.7: khoảng cách hai dự án, ảnh đi sát theo tay
+    });
+    const release = (e) => {
+      if (drag?.id !== e.pointerId) return;
+      const { on, speed, time, s: from } = drag;
+      drag = null;
+      if (!on) return;
+      pin.classList.remove("dragging");
+      // Buông tay: đà chỉ đẩy thêm hơn nửa nhịp, nên vuốt nhẹ một cái là sang đúng một dự án.
+      const flick = e.type === "pointerup" && e.timeStamp - time < 80 ? clamp(speed * 1.2, -0.6, 0.6) : 0;
+      const u = (spot().s - OPEN) / one - flick;
+      slide(OPEN + clamp(Math.round(u), 0, last) * one, Math.max(from, OPEN), "smooth");
+      // Vừa kéo xong thì không tính là bấm vào dự án.
+      const block = (c) => { c.preventDefault(); c.stopPropagation(); };
+      addEventListener("click", block, true);
+      setTimeout(() => removeEventListener("click", block, true), 50);
+    };
+    pin.addEventListener("pointerup", release);
+    pin.addEventListener("pointercancel", release);
     paint(performance.now());
   }
 

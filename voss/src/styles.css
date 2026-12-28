@@ -140,6 +140,8 @@ html:not(.light) .moon, .light .sun { display: none; }
 .js .featured > ul { display: none; }
 .pile-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; gap: 28px; padding: 100px var(--m) max(48px, 9vh); --ratio: 4 / 3; --w: min(40vw, 60vh); --h: calc(var(--w) / (var(--ratio))); }
 /* Các thẻ lùi ra sau mặt khung, nên khung không được nhận chuột kẻo che mất chúng */
+/* Vuốt dọc để trang tự cuộn, vuốt ngang để main.js lướt dự án */
+.pile-pin, .pile-pin * { touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
 .pile-deck { pointer-events: none; --veil: #000; position: relative; flex: 1; perspective: 1800px; transform-style: preserve-3d; }
 .pile-deck div { position: absolute; left: 50%; top: 50%; width: var(--w); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2); will-change: transform; }
 .pile-deck a { pointer-events: auto; position: relative; display: block; overflow: hidden; border-radius: 4px; box-shadow: 0 24px 60px rgb(0 0 0 / 0.3); }
