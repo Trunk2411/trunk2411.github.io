@@ -1,4 +1,6 @@
 import { about, site } from "../../content.mjs";
+import { gallery } from "../../gallery.mjs";
+import { toolIcons } from "./tools.mjs";
 import { background, contact, hero, portrait, projects, quotes, socials } from "../content.mjs";
 
 /* ---------- Tiện ích ---------- */
@@ -100,7 +102,7 @@ const homePage = () => `
 const aboutPage = (base) => `
 <section class="lead"><p${enter("y", 0.4)}>${esc(about.hero.join(" "))}. ${esc(about.blocks[0].text)}</p></section>
 <section class="profile">
-  <p class="body" data-in="y">${esc(about.blocks[1].text)}</p>
+  <div class="body" data-in="y">${about.blocks.slice(1).map((b) => `<p>${esc(b.text)}</p>`).join("")}<ul class="tools" aria-label="Tools">${about.lists.find((l) => l.title === "Tools").items.map((name) => `<li>${toolIcons[name] ?? ""}${esc(name)}</li>`).join("")}</ul></div>
   <div class="profile-image" data-in="x">${img(portrait, base, { alt: "Portrait of TrunK Nguyen" })}</div>
 </section>
 <section class="jobs">${about.experience
@@ -147,12 +149,19 @@ const contactPage = () => `
 
 function projectPage(p, n, base) {
   const ratio = (m) => m.w / m.h;
-  const all = [p.cover, ...p.left, ...p.right].filter((m, k, list) => list.findIndex((o) => o.file === m.file) === k);
+  const same = (a, b) => a.type === "image" && b?.type === "image" && a.file.split("/").pop() === b.file.split("/").pop(); // cùng ảnh, có thể khác cỡ
+  const full = gallery[p.slug];
+  const all = [p.cover, ...(full ?? [...p.left, ...p.right])].filter((m, k, list) => list.findIndex((o) => o === m || same(m, o)) === k);
   // Ba vị trí ảnh của mẫu chỉ nhận ảnh có tỉ lệ vừa phải; ảnh quá dài/dẹt xuống phần cuối, không cắt xén.
-  const fits = all.slice(1).filter((m) => ratio(m) > 0.66 && ratio(m) < 2.4);
+  const fits = all.slice(1).filter((m) => m.type === "image" && ratio(m) > 0.66 && ratio(m) < 2.4);
   const half = [...fits].sort((a, b) => ratio(a) - ratio(b))[0];
-  const wide = fits.find((m) => m !== half);
+  const wide = full ? null : fits.find((m) => m !== half); // có đủ bộ Behance thì giữ nguyên thứ tự
   const rest = all.filter((m) => ![p.cover, half, wide].includes(m));
+
+  const frame = (src, w = 16, h = 9) => `<iframe src="${esc(src)}" style="aspect-ratio:${w}/${h}" title="${esc(p.name)}, video" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  const art = (m) => img(m, base, { alt: `${p.name}, artwork` });
+  const block = (m) =>
+    m.type === "embed" ? frame(m.src, m.w, m.h) : `<div${Array.isArray(m) ? ' class="case-row"' : ""} data-in="y">${[m].flat().map(art).join("")}</div>`;
 
   // Câu đầu mở bài, phần còn lại nằm sau trích dẫn.
   const [, first, more] = p.about.match(/^(.+?[.!?])(?:\s+(?=[A-Z])(.+))?$/s) ?? [null, p.about];
@@ -184,8 +193,8 @@ ${quote ? `${stripes()}<section class="case-quote"><blockquote>
 </blockquote></section>${stripes("flip")}` : ""}
 ${more || wide || rest.length || p.youtube ? `<section class="case-more inset">
   ${more ? `<p class="big" data-in="y">${t(more)}</p>` : ""}
-  <div class="case-images">${[wide, ...rest].filter(Boolean).map((m) => `<div data-in="y">${img(m, base, { alt: `${p.name}, artwork` })}</div>`).join("")}
-  ${p.youtube ? `<iframe src="https://www.youtube-nocookie.com/embed/${esc(p.youtube)}" title="${esc(p.name)}, video" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>` : ""}</div>
+  <div class="case-images">${[wide, ...rest].filter(Boolean).map(block).join("")}
+  ${p.youtube && !full ? frame(`https://www.youtube-nocookie.com/embed/${p.youtube}`) : ""}</div>
 </section>` : ""}
 <section class="case-roles inset"><ol>${roles.map((r, k) => `<li data-in="x"><b aria-hidden="true">${pad(k + 1)}</b><span class="body">${r}</span></li>`).join("")}</ol></section>
 <nav class="pager" aria-label="Projects">${pager(prev, "prev")}${pager(next, "next")}</nav>`;

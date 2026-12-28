@@ -8,6 +8,7 @@ Site tĩnh, không cần cài thư viện (chỉ cần Node.js 20 trở lên).
 | File | Nội dung |
 | --- | --- |
 | `content.mjs` | Toàn bộ chữ, ảnh, dự án, email, mạng xã hội |
+| `gallery.mjs` | Đủ ảnh và video từng dự án theo Behance (trang dự án của `voss/`) |
 | `src/pages.mjs` | Bố cục HTML của từng trang |
 | `src/styles.css` | Giao diện, tablet (dưới 1200px), di động (dưới 810px) |
 | `src/main.js` | Hiệu ứng và tương tác |

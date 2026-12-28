@@ -106,6 +106,10 @@ main { overflow-x: clip; }
 .lead { padding: 120px var(--m) var(--m); font-size: var(--lead); line-height: 1.05; font-weight: 500; letter-spacing: -0.04em; text-indent: 46%; }
 .profile { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; padding: 120px var(--m) 100px; }
 .profile .body { width: 22em; }
+.profile .body p + p { margin-top: 1.2em; }
+.tools { display: flex; flex-wrap: wrap; gap: 14px 22px; margin-top: 1.8em; }
+.tools li { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.tools svg { flex: none; width: 40px; height: 40px; }
 .profile-image { width: 50%; }
 .profile-image img { aspect-ratio: 689 / 692; object-fit: cover; }
 .jobs { padding: var(--space) var(--m); }
@@ -201,6 +205,8 @@ textarea { min-height: 220px; resize: vertical; }
 .case-quote footer { margin-top: 20px; text-align: center; }
 .case-more { padding-block: var(--space); display: grid; gap: calc(var(--space) / 2); }
 .case-images { display: grid; gap: var(--m); }
+.case-row { display: flex; gap: var(--m); }
+.case-row img { flex: 1; min-width: 0; }
 .case-images iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius); }
 .case-roles { padding-bottom: var(--space); }
 .case-roles ol { display: grid; gap: 24px; }
@@ -217,7 +223,7 @@ textarea { min-height: 220px; resize: vertical; }
 .not-found { height: 100vh; height: 100svh; padding: 112px var(--m) 60px; display: flex; flex-direction: column; justify-content: space-between; gap: 30px; }
 .not-found h1 { flex: 1; min-height: 0; }
 .not-found h1 svg { width: 100%; height: 100%; }
-.not-found text { font-size: 730px; font-weight: 800; }
+.not-found text { font-size: 730px; font-weight: 800; fill: currentColor; }
 .not-found a { display: flex; align-items: center; gap: 20px; padding: 36px 0; border-block: var(--rule); font-size: var(--row); line-height: 1; font-weight: 700; letter-spacing: var(--snug); text-transform: uppercase; }
 .not-found .arrow { width: 70px; height: 60px; rotate: 180deg; transition: translate 0.66s var(--spring-soft); }
 

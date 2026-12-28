@@ -358,6 +358,7 @@ h1, h2, h3 { font: inherit; }
   .work-info { row-gap: 0; }
   .work-info > :nth-child(3) { margin-bottom: 40px; }
   .project-head { padding: 161px var(--m) 60px; }
+  .project-head .h { font-size: min(var(--h), 10vw); } /* tên dài một từ (Thumsupcharged) vừa màn hình hẹp */
   .project-info { grid-template-columns: 1fr; gap: 48px; }
   .gallery { grid-template-columns: 1fr; padding-bottom: 60px; }
   .about-hero > .mono { display: none; }

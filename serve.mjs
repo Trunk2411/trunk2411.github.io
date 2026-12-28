@@ -3,7 +3,7 @@
 import { createServer } from "node:http";
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
-import { watch } from "node:fs";
+import { existsSync, watch } from "node:fs";
 import { dirname, extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -23,7 +23,7 @@ rebuild();
 
 let timer;
 const onChange = () => { clearTimeout(timer); timer = setTimeout(rebuild, 120); };
-for (const path of new Set([join(site, "src"), join(site, "content.mjs"), join(root, "content.mjs")])) watch(path, onChange);
+for (const path of new Set([join(site, "src"), join(site, "content.mjs"), join(root, "content.mjs"), join(root, "gallery.mjs")].filter(existsSync))) watch(path, onChange);
 
 createServer(async (req, res) => {
   const send = (status, file, body) => {
