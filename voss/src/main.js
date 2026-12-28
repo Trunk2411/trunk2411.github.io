@@ -75,7 +75,7 @@
     const apply = (light) => {
       root.classList.toggle("light", light);
       theme.setAttribute("aria-pressed", light);
-      $('meta[name="theme-color"]').content = light ? "#fff4e6" : "#000000";
+      $('meta[name="theme-color"]').content = light ? "#fffbf5" : "#000000";
       $(".flow-bg")?.dispatchEvent(new Event("redraw"));
     };
     apply(root.classList.contains("light"));

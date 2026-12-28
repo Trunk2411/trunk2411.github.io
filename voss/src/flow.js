@@ -55,9 +55,10 @@ void main() {
   col = mix(col, vec3(1.0, .520, .150), smoothstep(.54, .86, v));
   col = mix(col, vec3(1.0, .800, .360), smoothstep(.80, 1.20, v));
 
-  // Chế độ sáng: cùng dải lụa, đi từ kem qua đào tới cam.
-  vec3 day = vec3(1., .957, .902);
-  day = mix(day, vec3(1., .870, .730), smoothstep(.02, .36, v));
+  // Chế độ sáng: cùng dải lụa, đi từ trắng ngà qua đào tới cam. Cắt phần mờ nhạt để nền sạch, dải rõ hình.
+  v = max(0., v - .13) * 1.2;
+  vec3 day = vec3(1., .984, .961);
+  day = mix(day, vec3(1., .880, .750), smoothstep(.02, .36, v));
   day = mix(day, vec3(1., .690, .400), smoothstep(.28, .66, v));
   day = mix(day, vec3(1., .540, .190), smoothstep(.54, .86, v));
   day = mix(day, vec3(.980, .400, .120), smoothstep(.80, 1.20, v));

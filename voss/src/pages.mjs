@@ -124,11 +124,14 @@ const aboutPage = (base) => `
 </section>
 <div class="cursor-arrow" aria-hidden="true"><svg viewBox="0 0 130 151"><path d="M65 0V140M5 80.5l60 60 60-60"/></svg></div>`;
 
+/** Bản 600px của ảnh Behance, cho ảnh nhỏ. */
+const small = (m) => ({ ...m, file: m.file.replace(/project_modules\/[^/]+\//, "project_modules/disp_webp/") });
+
 const workPage = (base) => `
 <h1 class="sr">Work</h1>
 <ul class="works">${projects
   .map((p, n) => `
-  <li${n < 6 ? enter("-x", (0.6 + n * 0.1).toFixed(1)) : ' data-in="-x"'}><a href="${base}work/${p.slug}.html" data-image="${url(p.cover, base)}"><span class="works-name"><span${fit(p.name)}>${t(p.name)}</span></span><span class="works-arrow">${arrow}</span></a></li>`)
+  <li${n < 6 ? enter("-x", (0.6 + n * 0.1).toFixed(1)) : ' data-in="-x"'}><a href="${base}work/${p.slug}.html" data-image="${url(p.cover, base)}"><span class="works-name"><span${fit(p.name)}>${t(p.name)}</span></span><span class="works-arrow">${arrow}</span><span class="works-thumb">${img(small(p.cover), base)}</span></a></li>`)
   .join("")}
 </ul>
 <div class="cursor-image" aria-hidden="true"><div></div></div>`;

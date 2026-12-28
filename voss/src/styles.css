@@ -162,6 +162,13 @@ svg.pointer { width: 22px; height: 22px; overflow: visible; fill: var(--orange);
 .works-name .vi, .case-title .vi { display: block; line-height: 1.06; padding-top: 0.08em; }
 .works-arrow { flex: none; width: 120px; height: 72px; overflow: hidden; }
 .works-arrow .arrow { width: 83px; height: 72px; margin-left: auto; translate: -160px 0; transition: translate 0.75s var(--spring); }
+/* Ảnh nhỏ thay cho ảnh bám con trỏ, khi không rê chuột được hoặc màn hình hẹp */
+.works-thumb { display: none; flex: none; width: 132px; }
+.works-thumb img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
+@media (max-width: 1199px), (hover: none) {
+  .works-thumb { display: block; }
+  .works-arrow { display: none; }
+}
 
 /* ---------- Contact ---------- */
 .address { height: 100vh; height: 100svh; min-height: 640px; padding: 100px var(--m) 64px; display: flex; flex-direction: column; justify-content: space-between; }
@@ -284,14 +291,15 @@ textarea { min-height: 220px; resize: vertical; }
 /* Vùng tối phía sau cáo do flow.js vẽ, không cần bóng đổ */
 .flow .fox { filter: none; }
 
-/* ---------- Chế độ sáng: nền kem, chữ nâu đậm, mảng đen đổi thành cam ---------- */
-.light { --cream: #1f0b06; --page: #fff4e6; --rule: 1px solid rgb(31 11 6 / 0.34); background: var(--page); }
+/* ---------- Chế độ sáng: nền trắng ngà, chữ và các mảng lớn màu nâu đen ---------- */
+.light { --cream: #1f0b06; --page: #fffbf5; --panel: #1f0b06; --on-panel: #fff1e0; --rule: 1px solid rgb(31 11 6 / 0.34); background: var(--page); }
 .light body::before { background: radial-gradient(60% 50% at 50% 75%, #ffb266, #ffe0bd 55%, transparent); }
+.light body:not(.page-home) > .flow-bg { opacity: 0.6; }
 .light form input, .light textarea { border-color: rgb(31 11 6 / 0.6); }
-.light .menu-social a { border-color: rgb(31 11 6 / 0.34); }
-.light .nav, .light .footer, .light .case-quote, .light .stripes i { background: var(--orange); }
-.light .stripes::before { background: radial-gradient(75% 100% at 62% 100%, #ffa03c, rgb(255 178 102 / 0.7) 38%, rgb(255 214 170 / 0.5) 70%, transparent), linear-gradient(transparent, rgb(255 190 125 / 0.7)); }
-.light .nav:not(.open) { background: rgb(255 244 230 / 0.6); box-shadow: inset 0 -1px 0 rgb(31 11 6 / 0.12); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); }
+.light .nav, .light .footer, .light .case-quote { background: var(--panel); color: var(--on-panel); }
+.light .stripes i { background: var(--panel); }
+.light .stripes::before { background: radial-gradient(75% 100% at 62% 100%, #ff8a2b, rgb(255 150 70 / 0.8) 38%, rgb(255 200 150 / 0.5) 70%, transparent), linear-gradient(transparent, rgb(255 160 90 / 0.6)); }
+.light .nav:not(.open) { background: rgb(255 251 245 / 0.82); color: var(--cream); box-shadow: inset 0 -1px 0 rgb(31 11 6 / 0.12); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); }
 .light .hero::before { background: linear-gradient(transparent, var(--page) 60%); }
 
 /* ---------- Tablet ---------- */
@@ -350,9 +358,10 @@ textarea { min-height: 220px; resize: vertical; }
   .profile { flex-direction: column-reverse; align-items: stretch; gap: 50px; padding-block: 60px 100px; }
   .profile .body, .profile-image { width: 100%; }
   .jobs { padding-top: 0; }
-  .works { padding-block: 130px 96px; --gutter: 0px; }
-  .works a { padding: 14px 0 11px; }
-  .works-arrow { display: none; }
+  .works { padding-block: 130px 96px; --gutter: 92px; --title: min(30px, 8vw); }
+  .works a { gap: 12px; padding: 12px 0; }
+  .works-thumb { width: 80px; }
+  .works-thumb img { border-radius: 8px; }
   .address { height: 85svh; min-height: 500px; padding: 104px var(--m) 24px; }
   .address h1 { font-size: min(calc((100vw - 48px) / 8), 7svh); }
   .form-wrap { padding-top: 80px; }
