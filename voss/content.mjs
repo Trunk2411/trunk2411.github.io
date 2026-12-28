@@ -16,6 +16,35 @@ export const background = "flow";
 // Trang chủ: tên ở trên, con cáo ở giữa, chức danh trên dải đen ở dưới.
 export const hero = { name: ["TRUNK", "NGUYEN"], roles: ["Graphic Design", "Illustrator", "Motion Design"] };
 
+// Dự án hiện ảnh lớn ở trang chủ, theo thứ tự này (nên là số chẵn).
+export const featured = ["the-kaleido-soul", "vietnam-film-week", "year-of-the-horse", "nick-horror", "viet-nam-doc-lap", "foxxym"];
+
+// Thumbnail riêng (trang chủ, trang Work) khi không muốn dùng ảnh bìa dự án. Ảnh nằm trong ../public/media/.
+export const thumbs = {
+  "the-kaleido-soul": { file: "/media/the-kaleido-soul.jpg", w: 1175, h: 784 },
+};
+
+// Hai vạch màu trên thẻ dự án ở trang Work, lấy từ màu trong tranh.
+export const swatches = {
+  portfolio: ["#7a3be0", "#ff8a1f"],
+  "the-kaleido-soul": ["#e0359b", "#4a3be0"],
+  "vietnam-film-week": ["#ef4040", "#c98a4b"],
+  "year-of-the-horse": ["#c9284f", "#e6b8a2"],
+  "nick-horror": ["#4fd45c", "#ff8a2a"],
+  "viet-nam-doc-lap": ["#d6302c", "#f5c81f"],
+  "tu-do-duoi-vung-troi": ["#cf3424", "#efc06a"],
+  "artwork-2025": ["#f7ad45", "#b99ad9"],
+  foxxym: ["#ff7410", "#a8523a"],
+  "kingdom-of-kraven": ["#3f68d6", "#d0672f"],
+  "year-of-the-snake": ["#e0231c", "#f2b51c"],
+  "samsung-z-flip": ["#2f9fc4", "#e2553d"],
+  "tap-hoa-viet-nam": ["#f28c1c", "#3fa39a"],
+  "concept-art-project": ["#a45fb0", "#c7832f"],
+};
+
+// Tên dự án cần xuống dòng đúng chỗ trên thẻ ở trang Work; "\n" là chỗ xuống dòng.
+export const cardNames = { "vietnam-film-week": "Tuần lễ điện ảnh\nViệt Nam" };
+
 // Ảnh chân dung ở trang About, nằm trong ../public/media/. Khung gần vuông.
 export const portrait = { file: "/media/profile.jpg", w: 940, h: 944 };
 

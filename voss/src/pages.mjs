@@ -1,12 +1,15 @@
-import { about, projects as allProjects, site } from "../../content.mjs";
+import { about, home, projects as allProjects, services, site } from "../../content.mjs";
 import { gallery } from "../../gallery.mjs";
 import { toolIcons } from "./tools.mjs";
-import { background, contact, hero, portrait, projects, quotes, socials } from "../content.mjs";
+import { background, contact, featured, thumbs, swatches, cardNames, hero, portrait, projects, quotes, socials } from "../content.mjs";
 
 /* ---------- Tiện ích ---------- */
 
 const esc = (s) =>
   String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+
+/** Dính hai chữ cuối đoạn vào nhau để dòng cuối không bao giờ chỉ có một chữ. */
+const tail = (s) => esc(s).replace(/ (\S+)$/, "&nbsp;$1");
 
 /** Host Grotesk thiếu dấu tiếng Việt: chuỗi có dấu đổi cả cụm sang Hanken Grotesk. */
 const t = (s) => (/[Ạ-ỹĂăĐđĨĩŨũƠơƯư]/.test(s) ? `<span class="vi" lang="vi">${esc(s)}</span>` : esc(s));
@@ -92,6 +95,21 @@ ${stripes()}
 
 /* ---------- Các trang ---------- */
 
+const thumb = (p) => thumbs[p.slug] ?? p.cover;
+
+/** Bản 600px của ảnh Behance, cho ảnh nhỏ. */
+const small = (m) => ({ ...m, file: m.file.replace(/project_modules\/[^/]+\//, "project_modules/disp_webp/") });
+
+const toolList = () =>
+  `<ul class="tools" aria-label="Tools">${about.lists.find((l) => l.title === "Tools").items.map((name) => `<li>${toolIcons[name] ?? ""}${esc(name)}</li>`).join("")}</ul>`;
+
+/** Dải ảnh chạy ngang: thumbnail từng dự án. */
+const reel = projects.map((p) => img(small(thumb(p)), "")).join("");
+
+/** Dàn dự án ở trang chủ: mỗi thẻ một dự án, main.js điều khiển theo cuộn. */
+const pileCard = (p) => `
+    <div><a href="work/${p.slug}.html" aria-label="${esc(p.name)}"><img src="${url(small(thumb(p)), "")}" srcset="${url(small(thumb(p)), "")} 600w, ${url(thumb(p), "")} ${thumb(p).w}w" sizes="(max-width: 809px) 80vw, 700px" width="${thumb(p).w}" height="${thumb(p).h}" alt="" loading="lazy" decoding="async" draggable="false"></a></div>`;
+
 const homePage = () => `
 <section class="hero">
   <h1 class="sr">${esc(site.name)}</h1>
@@ -101,12 +119,38 @@ const homePage = () => `
   <div class="trail" aria-hidden="true"></div>
   <div class="fox"${enter("y", 1.5)} aria-hidden="true"><canvas></canvas></div>
   <div class="fox-hit" aria-hidden="true"></div>
+  <a class="hero-scroll" href="#intro"${enter("y", 1.5)}>Scroll</a>
+</section>
+<section class="lead home-intro" id="intro"><p data-in="y">${tail(home.intro)}</p></section>
+<section class="featured" aria-labelledby="featured-title">
+  <h2 class="home-title" id="featured-title" data-in="y">Selected work</h2>
+  <ul>${featured
+    .map((slug) => projects.find((p) => p.slug === slug))
+    .map((p) => `
+    <li data-in="y"><a href="work/${p.slug}.html"><span class="featured-image">${img(thumb(p), "")}</span><span class="featured-name">${t(p.name)}</span><span class="body">${t(p.service)}, ${esc(p.year)}</span></a></li>`)
+    .join("")}
+  </ul>
+  <div class="pile"><div class="pile-pin">
+    <div class="pile-deck">${projects.map(pileCard).join("")}
+    </div>
+    <div class="pile-names" aria-hidden="true">${projects.map((p, k) => `<p><span>${String(k + 1).padStart(2, "0")} / ${projects.length}</span><span class="pile-name">${t(p.name)}</span><span>${t(p.service)}, ${esc(p.year)}</span></p>`).join("")}</div>
+  </div></div>
+  <a class="wide-link" href="work.html"><span>All ${projects.length} projects</span>${arrow}</a>
+</section>
+<section class="offer" aria-labelledby="offer-title">
+  <h2 class="home-title" id="offer-title" data-in="y">Services</h2>
+  <ul>${services.map((s) => `<li data-in="y"><h3>${esc(s.name)}</h3><p class="body">${tail(s.text)}</p></li>`).join("")}</ul>
+</section>
+<div class="reel" aria-hidden="true"><div>${reel}${reel}</div></div>
+<section class="invite">
+  <h2 data-in="y"><span>Have a project</span> <span>in mind?</span></h2>
+  <ul>${contact.links.map(([l, h]) => `<li>${roll(l, h.startsWith("#") ? `contact.html${h}` : h)}</li>`).join("")}</ul>
 </section>`;
 
 const aboutPage = (base) => `
-<section class="lead"><p${enter("y", 0.4)}>${esc(about.hero.join(" "))}. ${esc(about.blocks[0].text)}</p></section>
+<section class="lead"><p${enter("y", 0.4)}>${esc(about.hero.join(" "))}. ${tail(about.blocks[0].text)}</p></section>
 <section class="profile">
-  <div class="body" data-in="y">${about.blocks.slice(1).map((b) => `<p>${esc(b.text)}</p>`).join("")}<ul class="tools" aria-label="Tools">${about.lists.find((l) => l.title === "Tools").items.map((name) => `<li>${toolIcons[name] ?? ""}${esc(name)}</li>`).join("")}</ul></div>
+  <div class="body" data-in="y">${about.blocks.slice(1).map((b) => `<p>${tail(b.text)}</p>`).join("")}${toolList()}</div>
   <div class="profile-image" data-in="x">${img(portrait, base, { alt: "Portrait of TrunK Nguyen" })}</div>
 </section>
 <section class="jobs">${about.experience
@@ -124,17 +168,18 @@ const aboutPage = (base) => `
 </section>
 <div class="cursor-arrow" aria-hidden="true"><svg viewBox="0 0 130 151"><path d="M65 0V140M5 80.5l60 60 60-60"/></svg></div>`;
 
-/** Bản 600px của ảnh Behance, cho ảnh nhỏ. */
-const small = (m) => ({ ...m, file: m.file.replace(/project_modules\/[^/]+\//, "project_modules/disp_webp/") });
-
 const workPage = (base) => `
 <h1 class="sr">Work</h1>
 <ul class="works">${projects
-  .map((p, n) => `
-  <li${n < 6 ? enter("-x", (0.6 + n * 0.1).toFixed(1)) : ' data-in="-x"'}><a href="${base}work/${p.slug}.html" data-image="${url(p.cover, base)}"><span class="works-name"><span${fit(p.name)}>${t(p.name)}</span></span><span class="works-arrow">${arrow}</span><span class="works-thumb">${img(small(p.cover), base)}</span></a></li>`)
+  .map((p) => `
+  <li data-in="card"><a href="${base}work/${p.slug}.html">
+    <span class="works-bars" aria-hidden="true">${(swatches[p.slug] ?? []).map((c) => `<i style="background:${c}"></i>`).join("")}</span>
+    <span class="works-name">${t(cardNames[p.slug] ?? p.name).replace("\n", "<br>")}</span>
+    <span class="works-thumb">${img(small(thumb(p)), base)}</span>
+    <span class="works-note">${esc(p.service)}, ${esc(p.year)}</span>
+  </a></li>`)
   .join("")}
-</ul>
-<div class="cursor-image" aria-hidden="true"><div></div></div>`;
+</ul>`;
 
 const contactPage = () => `
 <section class="address">
@@ -197,7 +242,7 @@ function projectPage(p, n, base) {
   <dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd class="body">${t(v)}</dd></div>`).join("")}</dl>
   <div data-in="y">${img(p.cover, base, { alt: p.name, eager: true })}</div>
 </section>
-<section class="case-text inset"><p class="big" data-in="y">${t(first)}</p></section>
+<section class="case-text inset"><p class="big" data-in="y">${t(first).replace(/ ([^\s<>]+)$/, "&nbsp;$1")}</p></section>
 ${half ? `<section class="case-half"><div data-in="-x">${img(half, base, { alt: `${p.name}, detail` })}</div><p class="body" data-in="x">${t(p.name)}. ${esc(p.service)}, ${esc(p.year)}.</p></section>` : ""}
 ${quote ? `${stripes()}<section class="case-quote"><blockquote>
   <svg viewBox="0 0 84 60" aria-hidden="true"><path d="M0 60V22L13 0H31L18 22H38V60ZM46 60V22L59 0H77L64 22H84V60Z"/></svg>
@@ -206,7 +251,7 @@ ${quote ? `${stripes()}<section class="case-quote"><blockquote>
   <footer>${t(p.name)}</footer>
 </blockquote></section>${stripes("flip")}` : ""}
 ${more || wide || rest.length || p.youtube ? `<section class="case-more inset">
-  ${more ? `<p class="big" data-in="y">${t(more)}</p>` : ""}
+  ${more ? `<p class="big" data-in="y">${t(more).replace(/ ([^\s<>]+)$/, "&nbsp;$1")}</p>` : ""}
   <div class="case-images">${[wide, ...rest].filter(Boolean).map(block).join("")}
   ${p.youtube && !full ? frame(`https://www.youtube-nocookie.com/embed/${p.youtube}`) : ""}</div>
 </section>` : ""}
@@ -233,7 +278,7 @@ export function pages() {
     return { path, html: layout({ ...opts, base, body: render(base) }) };
   };
   return [
-    out("index.html", { page: "home", foot: false, scripts: '\n<script src="fox.js" defer></script>' }, homePage),
+    out("index.html", { page: "home", scripts: '\n<script src="fox.js" defer></script><script src="paper.js" defer></script>' }, homePage),
     out("about.html", { page: "about", title: "About" }, aboutPage),
     out("work.html", { page: "work", title: "Work" }, workPage),
     out("contact.html", { page: "contact", title: "Contact" }, contactPage),

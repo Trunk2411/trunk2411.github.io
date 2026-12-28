@@ -232,57 +232,165 @@
     hero.addEventListener("pointerleave", () => { from = null; });
   }
 
-  /* ---------- Work: ảnh hiện ngay sau tên dự án ---------- */
-  const preview = $(".cursor-image");
-  if (preview) {
-    const links = $$(".works a");
-    const card = $("div", preview);
-    const ratios = new Map(); // ảnh đã tải → tỉ lệ ngang/dọc
-    let wanted = "";
-    // Đứng sau chữ cuối của tên để không che tên; nhích nhẹ theo chuột.
-    const place = (link, point) => {
-      const text = document.createRange();
-      text.selectNodeContents($(".works-name", link));
-      const row = link.getBoundingClientRect();
-      const name = $(".works-name", link).getBoundingClientRect();
-      // Trừ phần đang trượt của tên, cộng quãng trượt cuối cùng (42px trong styles.css).
-      const right = text.getBoundingClientRect().right - name.left + row.left + 42;
-      const width = preview.offsetHeight * (ratios.get(link.dataset.image) ?? 1.4);
-      const height = preview.offsetHeight;
-      const drift = (point.x / innerWidth - 0.5) * 28;
-      const limit = document.documentElement.clientWidth - width - 50;
-      let y = row.top + row.height / 2;
-      if (right + 36 > limit) {
-        // Tên quá dài, hết chỗ bên cạnh: đặt ngay dưới hàng (hoặc trên, nếu sát đáy màn hình).
-        const below = row.bottom + height / 2 - 4;
-        y = below + height / 2 < innerHeight ? below : row.top - height / 2 + 4;
-        return { x: limit + drift, y };
+  /* ---------- Trang chủ: dàn dự án xoè ra rồi lướt theo cuộn ---------- */
+  const pile = $(".pile");
+  if (pile) {
+    const deck = $(".pile-deck");
+    const cards = $$(".pile-deck > div");
+    const captions = $(".pile-names");
+    const names = $$(".pile-names > p");
+    const last = cards.length - 1;
+    const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+    const ease = (t) => t * t * (3 - 2 * t);
+    const [OPEN, END] = [0.16, 0.97]; // phần quãng cuộn: xoè xong, lướt xong
+    // Giá trị đang vẽ, trôi dần về đích: open 0 chồng, 1 xoè; pan là dự án ở giữa.
+    // lift: mỗi thẻ được chuột chỉ vào tới đâu, 0 tới 1.
+    let at = null;
+    const lift = cards.map(() => 0);
+    let hovered = -1;
+    let active = -1;
+    let queued = 0;
+    let then = 0;
+
+    /* Mỗi thẻ là một tờ giấy (vẽ bằng paper.js): góc gần chuột cong lên, bỏ chuột ra thì rung nhẹ rồi phẳng lại.
+       Trạng thái lò xo: x, y là vị trí chuột trên thẻ (-1 tới 1), k là độ cong. */
+    const sheets = new Map();
+    const pointer = { x: 0, y: 0 };
+    const lay = (k) => {
+      const link = cards[k].firstElementChild;
+      const image = sources[k];
+      if (sheets.has(k) || !window.paper || !image?.complete || !image.naturalWidth) return;
+      const veil = getComputedStyle(link, "::after").backgroundColor.match(/[\d.]+/g).slice(0, 3).map((v) => v / 255);
+      sheets.set(k, { link, image, veil, canvas: document.createElement("canvas"), x: pointer.x * 0.3, y: pointer.y * 0.3, k: 0, vx: 0, vy: 0, vk: 0, phase: 0 });
+    };
+    const drop = (k) => {
+      const { link, canvas } = sheets.get(k);
+      link.classList.remove("paper");
+      canvas.remove();
+      sheets.delete(k);
+    };
+    const bend = (k, sheet, dt, width, height) => {
+      const held = k === hovered;
+      const goal = held ? { x: pointer.x, y: pointer.y, k: 1 } : { x: sheet.x, y: sheet.y, k: 0 };
+      for (let left = dt / 1000; left > 0; left -= 0.008) {
+        const h = Math.min(left, 0.008);
+        for (const key in goal) {
+          sheet["v" + key] += ((goal[key] - sheet[key]) * 90 - sheet["v" + key] * 11) * h;
+          sheet[key] += sheet["v" + key] * h;
+        }
       }
-      return { x: right + 36 + drift, y: y + (point.y - y) * 0.35 };
+      const speed = Math.hypot(sheet.vx, sheet.vy, sheet.vk);
+      sheet.phase += dt * 0.012;
+      const still = speed < 0.01 && Object.keys(goal).every((key) => Math.abs(goal[key] - sheet[key]) < 0.003);
+      const drawn = !(still && !held) && window.paper(sheet.canvas, sheet.image, {
+        ...sheet, width, height, wave: Math.min(0.045, speed * 0.008), dim: +cards[k].style.getPropertyValue("--dim"),
+      });
+      if (!drawn) { drop(k); return false; }
+      if (!sheet.canvas.isConnected) {
+        sheet.link.append(sheet.canvas);
+        sheet.link.classList.add("paper");
+      }
+      return !still;
     };
-    const swap = (link) => {
-      const src = link.dataset.image;
-      if (src === wanted) return;
-      wanted = src;
-      const image = new Image();
-      image.alt = "";
-      image.onload = () => {
-        if (src !== wanted) return; // đã rê sang dự án khác trong lúc tải
-        const ratio = Math.max(0.75, Math.min(1.7, image.naturalWidth / image.naturalHeight));
-        ratios.set(src, ratio);
-        card.style.setProperty("--ratio", ratio);
-        card.style.rotate = `${links.indexOf(link) % 2 ? 2 : -2}deg`;
-        const old = [...card.children];
-        card.append(image);
-        card.classList.add("ready");
-        hovered.refresh();
-        setTimeout(() => old.forEach((el) => el.remove()), 500);
-      };
-      // Mạng chậm: giấu ảnh cũ để không hiện nhầm dự án.
-      if (!ratios.has(src)) card.classList.remove("ready");
-      image.src = src;
+
+    // paper.js cần ảnh đọc được (CORS). Bản trình duyệt đã lưu cho <img> thường không kèm quyền đó, nên tải bản riêng
+    // bằng địa chỉ khác, chỉ khi máy có chuột và chỉ cho các thẻ ở gần.
+    const mouse = matchMedia("(hover: hover)");
+    const sources = cards.map(() => null);
+    const prepare = (k) => {
+      const image = $("img", cards[k]);
+      if (sources[k] || !image.complete || !image.naturalWidth) return;
+      sources[k] = new Image();
+      sources[k].crossOrigin = "anonymous";
+      sources[k].onload = queue;
+      sources[k].src = `${image.currentSrc}?paper`;
     };
-    const hovered = track(preview, ".works a", 0, swap, place);
+
+    const goals = () => {
+      const { top, height } = pile.getBoundingClientRect();
+      const s = clamp(-top / (height - innerHeight));
+      const u = clamp((s - OPEN) / (END - OPEN)) * last;
+      const pan = Math.floor(u) + ease(u % 1); // nán lại một nhịp ở mỗi dự án
+      return { open: clamp((s - 0.01) / (OPEN - 0.01)), pan };
+    };
+
+    const paint = (time) => {
+      queued = 0;
+      document.documentElement.classList.toggle("past", scrollY > innerHeight * 0.55);
+      if (reduced) return; // CSS hiện lưới ảnh thay thế
+      const frame = pile.getBoundingClientRect();
+      document.documentElement.classList.toggle("stage", frame.top < innerHeight * 0.4 && frame.bottom > innerHeight * 0.75);
+      const goal = goals();
+      const dt = clamp(time - then, 8, 50);
+      then = time;
+      let moving = false;
+      const near = 1 - Math.exp(-dt / 130);
+      at ??= { ...goal };
+      for (const key in goal) {
+        const gap = goal[key] - at[key];
+        if (Math.abs(gap) < 0.0005) at[key] = goal[key];
+        else { at[key] += gap * (1 - Math.exp(-dt / 170)); moving = true; }
+      }
+      lift.forEach((v, k) => {
+        const gap = (k === hovered ? 1 : 0) - v;
+        if (Math.abs(gap) < 0.002) lift[k] += gap;
+        else { lift[k] += gap * near; moving = true; }
+      });
+      const other = Math.max(...lift.map((v, k) => v * clamp(Math.abs(k - at.pan)))); // đang chỉ vào thẻ bên cạnh
+      const [size, tall] = [cards[0].offsetWidth, cards[0].offsetHeight];
+
+      const side = (d) => clamp(d, -1, 1) * size * 0.46; // chỗ trống hai bên thẻ đang chọn
+      const up = ease(clamp(at.open / 0.6)); // cả chồng dựng thẳng trước
+      const o = ease(clamp((at.open - 0.35) / 0.65)); // rồi mới trượt ra hai bên
+      cards.forEach((card, k) => {
+        const d = k - at.pan;
+        const away = ease(clamp(Math.abs(d)));
+        const x = d * size * 0.24 + side(d);
+        const dim = away * clamp(0.38 + 0.17 * Math.abs(d), 0, 0.97) * (1 - lift[k]) + (1 - away) * 0.35 * other;
+        card.style.transform =
+          `translate3d(${(x * o).toFixed(2)}px,${(-0.015 * size * lift[k] * away * o).toFixed(2)}px,${(-(0.34 + 0.13 * Math.abs(d)) * size * away * o).toFixed(2)}px)` +
+          ` rotateX(${(50 * (1 - up)).toFixed(2)}deg) rotateZ(${(-26 * (1 - up)).toFixed(2)}deg) rotateY(${((-30 + 8 * lift[k]) * Math.sign(d) * away * o).toFixed(2)}deg)` +
+          ` translateZ(${((last / 2 - k) * 4 * (1 - o)).toFixed(2)}px) scale(${(0.72 + 0.28 * up).toFixed(4)})`;
+        card.style.setProperty("--dim", (o * dim).toFixed(3));
+      });
+      if (mouse.matches && at.open > 0.5) cards.forEach((_, k) => { if (Math.abs(k - at.pan) < 5) prepare(k); });
+      if (hovered >= 0) lay(hovered);
+      for (const [k, sheet] of sheets) if (bend(k, sheet, dt, size, tall)) moving = true;
+      if (moving) queue();
+      captions.style.setProperty("--q", (at.pan / last).toFixed(4));
+
+      const next = hovered < 0 ? Math.round(goal.pan) : hovered;
+      if (next === active) return;
+      active = next;
+      names.forEach((el, k) => el.classList.toggle("on", k === active));
+    };
+    const queue = () => { queued ||= requestAnimationFrame(paint); };
+    const hover = (k) => { hovered = k; queue(); };
+
+    // Cuộn thì dự án ở giữa được chọn; chỉ khi chuột thật sự di chuyển mới chọn theo chuột.
+    addEventListener("scroll", () => { hovered = -1; queue(); }, { passive: true });
+    addEventListener("resize", queue);
+    deck.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse" || !(at?.open > 0.9)) return;
+      const card = e.target.closest(".pile-deck > div");
+      if (!card) return hover(-1);
+      const box = card.getBoundingClientRect();
+      pointer.x = clamp(((e.clientX - box.left) / box.width) * 2 - 1, -1, 1);
+      pointer.y = clamp(((e.clientY - box.top) / box.height) * 2 - 1, -1, 1);
+      hover(cards.indexOf(card));
+    });
+    deck.addEventListener("pointerleave", () => hover(-1));
+    // Đi bằng phím Tab: cuộn trang tới đúng dự án, không để trình duyệt tự kéo lệch khung.
+    deck.addEventListener("focusin", (e) => {
+      if (!e.target.matches(":focus-visible")) return;
+      const s = OPEN + (END - OPEN) * (cards.indexOf(e.target.parentElement) / last);
+      // Đợi trình duyệt tự cuộn tới phần tử xong rồi mới đặt lại vị trí.
+      requestAnimationFrame(() => {
+        deck.parentElement.scrollLeft = 0;
+        scrollTo({ top: pile.getBoundingClientRect().top + scrollY + s * (pile.offsetHeight - innerHeight), behavior: "instant" });
+      });
+    });
+    paint(performance.now());
   }
 
   /* ---------- About: danh sách mở/đóng ---------- */

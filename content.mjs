@@ -291,7 +291,7 @@ export const services = [
   {
     name: "Packaging & Brand Identity",
     tag: "Visual system",
-    text: "Logos, patterns, packaging and merchandise that share one visual language. Basic packaging and branding identity design starts from US$300.",
+    text: "Logos, patterns, packaging and merchandise that share one visual language.",
     images: [art("mid-autumn"), art("foxxym"), art("viet-nam-doc-lap", "right", 1), art("year-of-the-snake")],
     feature: art("mid-autumn"),
   },
