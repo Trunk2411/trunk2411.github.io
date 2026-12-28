@@ -67,6 +67,31 @@
   // Quay lại bằng nút Back: trình duyệt có thể khôi phục trang đang mở menu.
   addEventListener("pageshow", (e) => { if (e.persisted) setMenu(false); });
 
+  /* ---------- Chế độ sáng / tối ---------- */
+  // Mặc định tối; lựa chọn được nhớ trong localStorage và áp dụng sớm bởi script ở <head>.
+  const theme = $(".theme");
+  if (theme) {
+    const root = document.documentElement;
+    const apply = (light) => {
+      root.classList.toggle("light", light);
+      theme.setAttribute("aria-pressed", light);
+      $('meta[name="theme-color"]').content = light ? "#fff4e6" : "#000000";
+      $(".flow-bg")?.dispatchEvent(new Event("redraw"));
+    };
+    apply(root.classList.contains("light"));
+    theme.addEventListener("click", () => {
+      const light = !root.classList.contains("light");
+      try { localStorage.theme = light ? "light" : "dark"; } catch { /* trình duyệt chặn lưu trữ: chỉ đổi ở trang này */ }
+      if (document.startViewTransition && !reduced) document.startViewTransition(() => apply(light));
+      else apply(light);
+    });
+    // Quay lại bằng nút Back: trang cũ có thể còn chế độ trước đó.
+    addEventListener("pageshow", (e) => {
+      if (!e.persisted) return;
+      try { apply(localStorage.theme === "light"); } catch { /* giữ nguyên */ }
+    });
+  }
+
   /* ---------- Vật thể bám con trỏ ---------- */
   // Nằm bên phải con trỏ dx, canh giữa theo chiều dọc rồi lệch dy, đuổi theo bằng lò xo.
   function follower(el, dy, dx = 100) {

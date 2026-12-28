@@ -27,4 +27,6 @@ Site tĩnh, không cần cài thư viện (chỉ cần Node.js 20 trở lên).
     npm run dev:voss     # http://localhost:4174
     npm run build:voss   # tạo voss/dist/
 
+Nút mặt trời/mặt trăng ở góc phải đổi chế độ sáng và tối (mặc định tối, trình duyệt nhớ lựa chọn). Màu của chế độ sáng nằm ở các dòng `.light` trong `voss/src/styles.css`.
+
 Chữ riêng của giao diện này (trang chủ, trích dẫn, ảnh trang About) nằm trong `voss/content.mjs`; logo cáo nằm trong `voss/src/fox.js`.

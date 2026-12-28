@@ -88,7 +88,7 @@
   const fragment = `
     precision highp float;
     varying vec3 n, v, o, tu, tv; varying vec2 a, s; varying vec4 e;
-    uniform float kind, time, shift, fade, front; uniform vec2 canvas; uniform sampler2D back;
+    uniform float kind, time, shift, fade, front, day; uniform vec2 canvas; uniform sampler2D back;
 
     // Nền nhìn qua kính: mỗi màu lệch một chút như tán sắc thật
     vec3 refracted(vec2 off) {
@@ -123,12 +123,13 @@
         // Thân acrylic mờ: màu riêng là chính, nền khúc xạ chỉ loang nhẹ bên trong
         float lit = (0.30 + 0.56 * max(N.z, 0.0) + 0.40 * max(N.y, 0.0)) * (0.92 + 0.16 * o.y);
         light = mix(vec3(0.86, 0.20, 0.045), vec3(1.0, 0.50, 0.20), smoothstep(0.1, 0.9, cloud)) * lit * (front > 0.5 ? 0.56 : 0.50);
-        light += refracted(F.xy * 0.42 + o.xy * 0.05) * vec3(0.62, 0.46, 0.36);
+        // Nền sáng (day) thì bớt phần khúc xạ và đục hơn, nếu không cáo cháy thành vàng
+        light += refracted(F.xy * 0.42 + o.xy * 0.05) * mix(vec3(0.62, 0.46, 0.36), vec3(0.26, 0.10, 0.02), day);
         light += vec3(1.0, 0.62, 0.38) * bevel * (0.05 + 0.24 * max(F.y, 0.0));
         light += vec3(1.0, 0.86, 0.74) * (key * 0.24 + fresnel * 0.16 + streak * 0.09);
         light += vec3(1.0, 0.95, 0.90) * spark * 0.5;
         light += vec3(1.0, 0.66, 0.42) * crisp * 0.24;
-        alpha = (front > 0.5 ? 0.52 : 0.46) + 0.25 * fresnel + 0.12 * bevel;
+        alpha = (front > 0.5 ? 0.52 : 0.46) + 0.25 * fresnel + 0.12 * bevel + 0.16 * day;
       } else if (kind < 1.5) {
         light = vec3(0.010, 0.006, 0.006) + refracted(R.xy * 0.4) * 0.05;
         light += vec3(1.0, 0.80, 0.68) * (key * 0.22 + fresnel * 0.25 + bevel * (0.05 + 0.18 * max(F.y, 0.0)) + crisp * 0.16);
@@ -167,7 +168,7 @@
   gl.enable(gl.DEPTH_TEST);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  const u = Object.fromEntries(["spin", "scale", "center", "shift", "kind", "time", "fade", "front", "canvas"].map((name) => [name, gl.getUniformLocation(program, name)]));
+  const u = Object.fromEntries(["spin", "scale", "center", "shift", "kind", "time", "fade", "front", "day", "canvas"].map((name) => [name, gl.getUniformLocation(program, name)]));
 
   // Ảnh nền để khúc xạ. Chưa có nền chuyển động thì dùng một màu cam.
   const backdrop = document.querySelector(".flow-bg");
@@ -223,6 +224,7 @@
     const [ca, sa, cb, sb] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];
     // Rx(pitch) · Ry(yaw), xếp theo cột
     gl.uniformMatrix3fv(u.spin, false, [ca, sb * sa, -cb * sa, 0, cb, sb, sa, -sb * ca, cb * ca]);
+    gl.uniform1f(u.day, document.documentElement.classList.contains("light") ? 1 : 0);
     gl.uniform1f(u.time, reduced ? 3 : (performance.now() / 1000) % 1000);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     // Kính trong mờ phải vẽ từ xa tới gần. Các lớp song song nên chỉ cần so khoảng cách tới mắt theo trục z của cáo.

@@ -53,7 +53,7 @@ function layout({ base, title, page, body, foot = true, scripts = "" }) {
 <link rel="apple-touch-icon" href="${base}apple-touch-icon.png">
 <title>${esc(title ? `${title} — ${site.name}` : site.title)}</title>
 <meta name="description" content="${esc(site.description)}">
-<script>document.documentElement.classList.add("js")</script>
+<script>document.documentElement.classList.add("js")${flow ? `;try{if(localStorage.theme==="light")document.documentElement.classList.add("light")}catch{}` : ""}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..800&family=Host+Grotesk:wght@300..800&display=swap">
@@ -71,7 +71,11 @@ ${flow ? `<canvas class="flow-bg" aria-hidden="true"></canvas>` : ""}
   <nav class="menu" id="menu" aria-label="Main">
     ${links.map(([label, id]) => roll(label, `${base}${id}.html`, page === id ? ' aria-current="page"' : "")).join("\n    ")}
     <div class="menu-social">${socials.map((s) => `<a href="${esc(s.href)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join("")}</div>
-  </nav>
+  </nav>${flow ? `
+  <button class="theme" type="button" aria-label="Light mode" aria-pressed="false">
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11Z"/></svg>
+  </button>` : ""}
 </header>
 <main id="main">${body}</main>${foot ? footer() : ""}
 </body>

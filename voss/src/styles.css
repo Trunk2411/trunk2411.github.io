@@ -70,7 +70,11 @@ main { overflow-x: clip; }
 .nav-name, .roll, .menu-social a { font-size: var(--link); line-height: 1; font-weight: 800; letter-spacing: var(--snug); white-space: nowrap; }
 .nav-name, .nav .roll { font-weight: 300; letter-spacing: -0.01em; }
 .burger { display: none; }
-.menu { display: flex; gap: 36px; }
+.menu { display: flex; gap: 36px; margin-left: auto; }
+.theme { flex: none; width: 40px; height: 40px; margin: 0 -8px 0 12px; display: grid; place-items: center; }
+.theme svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* Hiện biểu tượng của chế độ sẽ chuyển sang */
+html:not(.light) .moon, .light .sun { display: none; }
 .menu-social { display: none; }
 .roll { position: relative; display: inline-flex; gap: 4px; }
 .roll-box { width: 24px; overflow: hidden; display: flex; align-items: center; }
@@ -280,6 +284,16 @@ textarea { min-height: 220px; resize: vertical; }
 /* Vùng tối phía sau cáo do flow.js vẽ, không cần bóng đổ */
 .flow .fox { filter: none; }
 
+/* ---------- Chế độ sáng: nền kem, chữ nâu đậm, mảng đen đổi thành cam ---------- */
+.light { --cream: #1f0b06; --page: #fff4e6; --rule: 1px solid rgb(31 11 6 / 0.34); background: var(--page); }
+.light body::before { background: radial-gradient(60% 50% at 50% 75%, #ffb266, #ffe0bd 55%, transparent); }
+.light form input, .light textarea { border-color: rgb(31 11 6 / 0.6); }
+.light .menu-social a { border-color: rgb(31 11 6 / 0.34); }
+.light .nav, .light .footer, .light .case-quote, .light .stripes i { background: var(--orange); }
+.light .stripes::before { background: radial-gradient(75% 100% at 62% 100%, #ffa03c, rgb(255 178 102 / 0.7) 38%, rgb(255 214 170 / 0.5) 70%, transparent), linear-gradient(transparent, rgb(255 190 125 / 0.7)); }
+.light .nav:not(.open) { background: rgb(255 244 230 / 0.6); box-shadow: inset 0 -1px 0 rgb(31 11 6 / 0.12); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); }
+.light .hero::before { background: linear-gradient(transparent, var(--page) 60%); }
+
 /* ---------- Tablet ---------- */
 @media (max-width: 1199px) {
   :root { --inset: var(--m); }
@@ -311,6 +325,7 @@ textarea { min-height: 220px; resize: vertical; }
   .burger i:first-child { translate: 0 -4.5px; }
   .burger i:last-child { translate: 0 4.5px; }
   .menu { display: none; }
+  .theme { position: absolute; top: 20px; right: calc(var(--m) + 52px); margin: 0; }
   .nav.open { height: 100vh; height: 100dvh; overflow-y: auto; }
   .nav.open .burger i { translate: 0 0; rotate: 45deg; }
   .nav.open .burger i:last-child { rotate: -45deg; }

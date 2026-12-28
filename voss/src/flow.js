@@ -12,6 +12,7 @@ precision highp float;
 uniform vec2 size;
 uniform float time;
 uniform float home;
+uniform float light;
 
 // Một lớp lụa: bẻ cong toạ độ vài lần rồi lấy sóng. Sống nếp gấp sáng gắt một phía, phía kia tan dần.
 float fold(vec2 p, float t, float sharp) {
@@ -54,6 +55,14 @@ void main() {
   col = mix(col, vec3(1.0, .520, .150), smoothstep(.54, .86, v));
   col = mix(col, vec3(1.0, .800, .360), smoothstep(.80, 1.20, v));
 
+  // Chế độ sáng: cùng dải lụa, đi từ kem qua đào tới cam.
+  vec3 day = vec3(1., .957, .902);
+  day = mix(day, vec3(1., .870, .730), smoothstep(.02, .36, v));
+  day = mix(day, vec3(1., .690, .400), smoothstep(.28, .66, v));
+  day = mix(day, vec3(1., .540, .190), smoothstep(.54, .86, v));
+  day = mix(day, vec3(.980, .400, .120), smoothstep(.80, 1.20, v));
+  col = mix(col, day, light);
+
   // Nhiễu một bậc màu để vùng tối không bị sọc.
   float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
   gl_FragColor = vec4(col + (n - .5) / 170., 1.);
@@ -80,6 +89,7 @@ void main() {
   const uSize = gl.getUniformLocation(program, "size");
   gl.uniform1f(gl.getUniformLocation(program, "home"), document.querySelector(".hero") ? 1 : 0);
   const uTime = gl.getUniformLocation(program, "time");
+  const uLight = gl.getUniformLocation(program, "light");
 
   // Hình rất mềm nên vẽ nửa độ phân giải rồi phóng lên, nhẹ máy.
   const SCALE = 0.5;
@@ -87,6 +97,7 @@ void main() {
   let frame = 0;
   let last = -Infinity;
   const draw = (now) => {
+    gl.uniform1f(uLight, document.documentElement.classList.contains("light") ? 1 : 0);
     // Đồng hồ chung giữa các trang: chuyển trang thì nền trôi tiếp, không nhảy về đầu.
     gl.uniform1f(uTime, still ? 20 : (performance.timeOrigin + now) / 1000 % 3600);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
