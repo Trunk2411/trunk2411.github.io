@@ -212,7 +212,7 @@ textarea { min-height: 220px; resize: vertical; }
 .case-roles ol { display: grid; gap: 24px; }
 .case-roles li { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; border-bottom: var(--rule); }
 .case-roles .body { width: 400px; max-width: 50%; }
-.case-roles a { text-decoration: underline; text-underline-offset: 0.15em; }
+.case-roles a, .case-link a { text-decoration: underline; text-underline-offset: 0.15em; }
 .pager { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 90px var(--m) var(--space); }
 .pager a { display: flex; align-items: center; gap: 30px; font-size: var(--row); line-height: 1; font-weight: 700; letter-spacing: var(--snug); text-transform: uppercase; }
 .pager .arrow { flex: none; width: 88px; height: 76px; transition: translate 0.66s var(--spring-soft); }

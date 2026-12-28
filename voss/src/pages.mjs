@@ -1,4 +1,4 @@
-import { about, site } from "../../content.mjs";
+import { about, projects as allProjects, site } from "../../content.mjs";
 import { gallery } from "../../gallery.mjs";
 import { toolIcons } from "./tools.mjs";
 import { background, contact, hero, portrait, projects, quotes, socials } from "../content.mjs";
@@ -160,7 +160,14 @@ function projectPage(p, n, base) {
 
   const frame = (src, w = 16, h = 9) => `<iframe src="${esc(src)}" style="aspect-ratio:${w}/${h}" title="${esc(p.name)}, video" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   const art = (m) => img(m, base, { alt: `${p.name}, artwork` });
+  // Dự án đang ẩn trên web thì dẫn sang Behance.
+  const moreLink = (slug) => {
+    const q = allProjects.find((o) => o.slug === slug);
+    const shown = projects.includes(q);
+    return `<p class="body case-link" data-in="y">More: <a href="${esc(shown ? `${slug}.html` : q.link)}"${shown ? "" : ' target="_blank" rel="noopener"'}>${t(q.name)}</a></p>`;
+  };
   const block = (m) =>
+    m.type === "more" ? moreLink(m.slug) :
     m.type === "embed" ? frame(m.src, m.w, m.h) : `<div${Array.isArray(m) ? ' class="case-row"' : ""} data-in="y">${[m].flat().map(art).join("")}</div>`;
 
   // Câu đầu mở bài, phần còn lại nằm sau trích dẫn.

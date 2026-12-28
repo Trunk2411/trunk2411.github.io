@@ -6,6 +6,8 @@ const b = (file, w, h) => ({ type: "image", file: CDN + file, w, h });
 /** Video tải lên Behance: mã video, chiều rộng, chiều cao. */
 const video = (id, w, h) => ({ type: "embed", src: `https://www-ccv.adobe.io/v1/player/ccv/${id}/embed?api_key=behance1&bgcolor=%23191919`, w, h });
 const youtube = (id) => ({ type: "embed", src: `https://www.youtube-nocookie.com/embed/${id}`, w: 16, h: 9 });
+/** Dòng "More" dẫn sang dự án khác, theo slug. */
+const more = (slug) => ({ type: "more", slug });
 
 // Mảng lồng bên trong: các ảnh nằm chung một hàng.
 export const gallery = {
@@ -44,6 +46,40 @@ export const gallery = {
     b("1400_webp/817997243832355.698a240f7c0bc.jpg", 1400, 263),
     b("1400_webp/94dc47243832355.698a240f7c653.jpg", 1400, 263),
     video("4ZYnKuFSHWZ", 600, 337),
+  ],
+  "portfolio": [
+    b("1400/f476a8221511979.67d5ad3369d21.gif", 1400, 483),
+    b("1400_webp/ccb846221511979.67d5ad3369692.jpg", 1400, 1297),
+    b("1400_webp/372c8b221511979.69c186dd982bb.jpg", 1400, 1353),
+    b("max_1200/c813f0221511979.69c186dd992ba.gif", 1200, 675),
+    b("1400_webp/f79a3b221511979.69c186dd99ae5.jpg", 1400, 83),
+    b("1400_webp/f0ade6221511979.69c186dd98eec.jpg", 1400, 3976),
+    b("1400_webp/47451b221511979.69c186dd98afc.jpg", 1400, 3240),
+    more("hoang-tu-ech"),
+    b("1400_webp/fea759221511979.69c186dd996ca.jpg", 1400, 6787),
+    b("1400_webp/a52ec8221511979.69c186dd99f70.jpg", 1400, 83),
+    b("1400_webp/ff8cd0221511979.69c186dd97a8f.jpg", 1400, 2025),
+    b("1400_webp/4cd447221511979.69c186dd986ac.jpg", 1400, 4577),
+    b("1400_webp/626de5221511979.69c186dd96d73.jpg", 1400, 83),
+    b("1400_webp/2bfd3a221511979.69c186dd97eab.jpg", 1400, 923),
+    youtube("zZ0tDI0v6qY"),
+    more("nick-horror"),
+    b("disp/bba28f221511979.69c186dd97135.gif", 600, 800),
+    b("1400_webp/69d5dd221511979.69c186dd975d2.jpg", 1400, 83),
+    b("1400_webp/b9ebe6221511979.69c187f380e6d.png", 1400, 748),
+    b("1400_webp/ecc265221511979.69c187f381638.png", 1400, 764),
+    b("1400_webp/90a1be221511979.69c187f381e15.png", 1400, 759),
+    b("1400_webp/59e500221511979.69c187f380646.png", 1400, 769),
+    youtube("JKDknobiJ9I"),
+    more("vietnam-film-week"),
+    b("hd/031f86221511979.69c186d92ae66.gif", 1240, 698),
+    b("1400/13de45221511979.69c186d92a6f3.gif", 1400, 788),
+    b("1400/02c4d9221511979.69c186d92a029.gif", 1400, 788),
+    b("hd/b43043221511979.69c186db0cd33.gif", 1240, 698),
+    b("disp/b0afbd221511979.69c186db0c4e8.gif", 600, 800),
+    b("1400_webp/c83f97221511979.69c186dd95f94.jpg", 1400, 83),
+    b("1400_webp/c8d59d221511979.69c186dd9692a.jpg", 1400, 4487),
+    b("1400_webp/8d4f18221511979.69c186dd96428.jpg", 1400, 379),
   ],
   "viet-nam-doc-lap": [
     b("1400_webp/359cab236122139.68e554872cdf0.jpg", 1400, 790),
